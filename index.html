@@ -4721,8 +4721,7 @@ function initTradeLog() {
     const weeks = monthWeeks(list, $("reportStart").value, $("reportEnd").value);
     const active = weeks.filter((w) => w.length).length, idle = weeks.length - active;
     const gained = sumRR(list.filter((t) => rr1(t) > 0)),
-      lost = sumRR(list.filter((t) => rr1(t) < 0)),
-      wins = count("TP") + count("PARTIAL");
+      lost = sumRR(list.filter((t) => rr1(t) < 0));
     const lines = [
       "🟧🟧🟧 BILAN GLOBAL DU MOIS " + monthPhrase(mi, true) + " — " + market,
       "",
@@ -4766,8 +4765,6 @@ function initTradeLog() {
       "RR perdus : " + rrTxt(lost),
       "",
       "🔥 PERFORMANCE DU MOIS : " + rrTxt(total) + " " + (total >= 0 ? "✅" : "❌"),
-      "",
-      "Win Rate : " + (list.length ? String(Math.round((wins / list.length) * 1000) / 10) : "0") + " %",
     );
     if (sign) lines.push("", sign);
     return lines.join("\n");
