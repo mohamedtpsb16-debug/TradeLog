@@ -4623,6 +4623,8 @@ function initTradeLog() {
       b = $("reportEnd").value;
     return trades
       .filter((t) => (acc === "all" || t.account_id === acc) && String(t.trade_date || "").slice(0, 10) >= a && String(t.trade_date || "").slice(0, 10) <= b)
+      // Le point de performance de la communauté ne concerne que l'or.
+      .filter((t) => /^(XAU|GOLD)/i.test(String(t.symbol || "")))
       .slice()
       .sort((x, y) => String(x.trade_date || "").localeCompare(String(y.trade_date || "")));
   }
@@ -4682,7 +4684,7 @@ function initTradeLog() {
   }
   function buildReportText() {
     const list = reportTrades(),
-      market = marketLabel(list),
+      market = "GOLD",
       mi = Number($("reportMonth").value),
       sign = reportSignature().trim(),
       count = (k) => list.filter((t) => t.result === k).length,
@@ -4817,8 +4819,8 @@ function initTradeLog() {
     $("reportWeekend").closest(".field").classList.toggle("hidden", reportKind !== "week");
     $("reportHint").textContent =
       reportKind === "week"
-        ? "Par défaut du lundi au vendredi. Tu peux changer les dates, par exemple pour compter les derniers jours du mois dans la 1re semaine du mois suivant."
-        : "Par défaut du 1er au dernier jour du mois. Tu peux avancer ou reculer les dates selon la règle de la communauté.";
+        ? "Uniquement les trades sur l’or. Par défaut du lundi au vendredi. Tu peux changer les dates, par exemple pour compter les derniers jours du mois dans la 1re semaine du mois suivant."
+        : "Uniquement les trades sur l’or. Par défaut du 1er au dernier jour du mois. Tu peux avancer ou reculer les dates selon la règle de la communauté.";
     $("reportText").value = buildReportText();
     msg("reportStatus", "");
     loadReportShots();
