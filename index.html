@@ -456,6 +456,58 @@ tbody tr:hover td{background:#fbfaff}
 .classify-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#fff6e6;border:1px solid #f3d9a4;border-radius:12px;padding:10px 12px;margin-top:12px}.classify-bar .btn{padding:7px 12px}
 select.quick{padding:4px 6px;border-radius:8px;border:1px solid #d8b45a;background:#fffaf0;font-size:.8rem;max-width:130px}
 .pro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.pro-grid .stat small{display:block}.wd-table td,.wd-table th{text-align:center}
+
+/* Séries de 20 trades */
+.series-panel h3{margin:0}
+.series-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.series-top small{color:var(--muted)}
+.series-dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;margin:16px 0 6px}
+.series-dot{aspect-ratio:1;border-radius:50%;background:#efedf7;border:1px dashed #d9d4ee}
+.series-dot.tp{background:#16a66a;border:0}.series-dot.sl{background:#e64b5d;border:0}.series-dot.cp{background:#7650e8;border:0}.series-dot.be{background:#a7a1ba;border:0}.series-dot.todo{background:#d8b45a;border:0}
+.series-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.series-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.series-grid .pg{padding:10px 12px;border-radius:12px;background:var(--lavender,#f0eefa)}
+.series-grid .pg small{display:block;color:var(--muted);font-size:12px}
+.series-grid .pg b{font-size:18px}
+.series-mind{margin-top:12px;padding:12px 14px;border-radius:12px;background:#f7f5ff;border:1px solid #e4defb;font-size:14px;line-height:1.5}
+.series-mind.ok{background:#ecf8f2;border-color:#cdebdc}
+.series-settings{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.series-settings .field{min-width:150px;flex:1}
+.series-history{margin-top:14px}
+.series-history summary{cursor:pointer;font-weight:650}
+.series-bar{height:8px;border-radius:999px;background:#efedf7;overflow:hidden;margin-top:6px}
+.series-bar span{display:block;height:100%;background:var(--primary,#643bee)}
+@media(max-width:720px){.series-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.series-dots{gap:3px}}
+/* Point de performance */
+.history-actions{gap:8px;flex-wrap:wrap}
+.report-overlay{position:fixed;inset:0;z-index:90;background:rgba(23,16,45,.5);display:grid;place-items:center;padding:16px;overflow:auto}
+.report-overlay.hidden{display:none}
+.report-card{width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;display:grid;gap:10px}
+.report-head{display:flex;justify-content:space-between;align-items:center}
+.report-head h2{margin:0;font-size:20px}
+.report-kind{display:inline-grid;grid-template-columns:1fr 1fr;background:#f0eefa;border-radius:12px;padding:4px;gap:4px;width:max-content}
+.report-kind button{border:0;background:transparent;padding:8px 18px;border-radius:9px;font-weight:650;color:var(--muted);cursor:pointer}
+.report-kind button.active{background:#fff;color:var(--primary,#643bee);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.report-form{grid-template-columns:1.4fr 1fr 1fr}
+.report-form .report-weekend{grid-column:1/-1}
+.report-weekend label{display:flex;gap:8px;align-items:center;font-weight:500}
+.report-label{font-weight:650;font-size:13px;color:var(--ink)}
+#reportText{width:100%;font:13.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;border-radius:12px;padding:12px}
+.report-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:6px}
+.report-shots figure{margin:0;position:relative}
+.report-shots img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.report-shots figcaption{font-size:11px;color:var(--muted);margin-top:3px}
+.report-actions{justify-content:flex-end;gap:8px}
+@media(max-width:720px){.report-form{grid-template-columns:1fr 1fr}.report-form .field:first-child{grid-column:1/-1}.report-actions .btn{flex:1}}
+.series-dots{max-width:640px}
+.report-card{overflow-x:hidden}
+.report-card .form,.report-card .field{min-width:0}
+.report-form{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
+.report-form input,.report-form select{width:100%;min-width:0}
+.report-weekend label{flex-direction:row;justify-content:flex-start;width:auto}
+.report-weekend input[type=checkbox]{width:18px;height:18px;min-height:0;flex:0 0 auto;margin:0}
+.report-head .btn{width:40px;height:40px;padding:0;flex:0 0 40px}
+@media(max-width:720px){.report-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.report-overlay{padding:10px}}
 </style></head><body>
 <header class="top auth-brand"><div class="row"><div><div class="brand">TRADE<span>LOG</span></div><div class="sub">Ton journal de trading — clair, discipliné, mesurable</div></div></div></header>
 <main class="wrap">
@@ -470,14 +522,14 @@ select.quick{padding:4px 6px;border-radius:8px;border:1px solid #d8b45a;backgrou
 </section>
 <section id="accounts" class="tabpage hidden"><div class="row"><h2>Comptes & paramètres de risque</h2><button class="btn gold" id="addAccount">+ Ajouter un compte</button></div><div class="note">Le risque de référence est calculé sur le capital initial et le pourcentage de risque en vigueur à la date du trade, jamais sur le solde évolutif.</div><div id="accountList"></div><details class="panel movement-accordion"><summary class="movement-summary"><span><strong>Dépôts & retraits</strong><small>Enregistrer ou consulter les mouvements de fonds</small></span><span class="movement-toggle">Ouvrir <b aria-hidden="true">⌄</b></span></summary><div class="movement-content"><p class="tiny muted">Enregistre les mouvements de fonds pour calculer le solde de chaque compte sans les confondre avec les performances de trading.</p><form id="movementForm" class="form"><div class="field"><label>Compte</label><select id="movementAccount" required></select></div><div class="field"><label>Type de mouvement</label><select id="movementType"><option value="deposit">Dépôt</option><option value="withdrawal">Retrait</option></select></div><div class="field"><label>Montant</label><input id="movementAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Date</label><input id="movementDate" type="date" required></div><div class="field full"><label>Note (facultative)</label><input id="movementNote" maxlength="250" placeholder="Commentaire"></div><div class="field full"><button class="btn" type="submit">Enregistrer le mouvement</button></div></form><div id="movementHistory" class="tiny muted"></div></div></details><div class="panel hidden" id="accountEditor"><h3 id="accountFormTitle">Nouveau compte</h3><form id="accountForm" class="form"><input id="aId" type="hidden"><div class="field"><label>Nom du compte</label><input id="aName" required placeholder="GOAT Funded Trader — Compte 1"></div><div class="field"><label>Broker</label><input id="aBroker" list="brokerOptions" placeholder="GOAT Funded Trader, Exness, Deriv..."><datalist id="brokerOptions"><option>GOAT Funded Trader</option><option>Exness</option><option>Deriv</option></datalist></div><div class="field"><label>Capital initial</label><input id="aCapital" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Risque par trade (%)</label><input id="aRisk" type="number" min="0.01" max="100" step="0.01" value="1" required></div><div class="field"><label>Date d'effet</label><input id="aDate" type="date" required></div><div class="field"><label>Devise</label><select id="aCurrency"><option>USD</option><option>EUR</option><option>GBP</option></select></div><div class="field full"><div class="row"><button class="btn" type="submit">Enregistrer le compte</button><button class="btn light" type="button" id="cancelAccount">Annuler</button></div></div></form></div></section>
 <section id="trades" class="tabpage hidden">
-<div class="section-title"><h2>Historique des trades</h2><button class="btn" type="button" onclick="openNewTrade()">＋ Ajouter un trade</button></div>
+<div class="section-title"><h2>Historique des trades</h2><div class="row history-actions"><button class="btn light" type="button" id="openReport">Point de performance</button><button class="btn" type="button" onclick="openNewTrade()">＋ Ajouter un trade</button></div></div>
 <div class="panel"><div class="form">
 <div class="field"><label>Période</label><select id="historyPeriodFilter" onchange="onHistoryPeriodChange()"><option value="all">Tout l’historique</option><option value="today">Aujourd’hui</option><option value="week" selected>Cette semaine</option><option value="month">Ce mois</option><option value="3m">3 derniers mois</option><option value="6m">6 derniers mois</option><option value="custom">Personnalisée</option></select></div>
 <div class="field"><label>Compte</label><select id="filterAccount" onchange="renderHistory()"><option value="all">Tous les comptes</option></select></div>
 <div class="field"><label>Résultat</label><select id="filterResult" onchange="renderHistory()"><option value="all">Tous</option><option value="TP">TP</option><option value="SL">SL</option><option value="PARTIAL">CP</option><option value="BE">BE</option><option value="OTHER">À classer</option></select></div>
 </div><div id="historyCustomPeriod" class="form hidden" style="margin-top:10px"><div class="field"><label>Du</label><input id="historyPeriodStart" type="date"></div><div class="field"><label>Au</label><input id="historyPeriodEnd" type="date"></div><div class="field"><label>&nbsp;</label><button class="btn light" type="button" onclick="applyHistoryCustomPeriod()">Appliquer</button></div></div><div id="classifyBanner"></div><div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Date</th><th>Compte</th><th>Setup</th><th>Ordre</th><th>Résultat</th><th>PNL net</th><th>PNL (%)</th><th>R multiple</th><th>Plan</th><th>Actions</th></tr></thead><tbody id="tradeRows"></tbody></table></div><div id="tradeEmpty" class="empty hidden">Aucun trade enregistré pour ces filtres.</div><div id="tradePagination" class="trade-pagination"></div><div id="fileLinks" class="tiny"></div></div>
 </section>
-<section id="newtrade" class="tabpage hidden"><div class="section-title"><h2 id="tradePageTitle">Enregistrer un trade</h2><button class="btn light" type="button" onclick="switchTab('trades')">Retour à l'historique</button></div><div class="panel"><form id="tradeForm" class="form"><input id="tradeEditId" type="hidden"><div class="field"><label>Date</label><input id="tDate" type="date" required></div><div class="field"><label>Compte</label><select id="tAccount" required></select></div><div class="field"><label>Instrument</label><input id="tSymbol" list="assetOptions" placeholder="Ex. XAUUSD, NAS100, US30..." autocomplete="off" required><datalist id="assetOptions"></datalist><div class="tiny muted">Saisis librement n’importe quel actif. Il sera proposé automatiquement lors de tes prochains trades.</div></div><div class="field"><label>Stratégie</label><select id="tSetup"><option>SMC Setup 1</option><option>SMC Setup 2</option><option>SMC Setup 3</option><option value="">Non renseigné</option></select></div><div class="field"><label>Ordre</label><select id="tSide"><option>BUY</option><option>SELL</option></select></div><div class="field"><label>Résultat</label><select id="tResult"><option value="TP">TP</option><option value="SL">SL</option><option value="PARTIAL">CP — SL déplacé à +1R minimum</option><option value="BE">BE</option><option value="OTHER">À classer (import MT5)</option></select></div><div class="field"><label>PNL brut</label><input id="tGross" type="number" step="0.01" required></div><div class="field"><label>Commissions (valeur négative si débit)</label><input id="tCommission" type="number" step="0.01" value="0"></div><div class="field"><label>Swap</label><input id="tSwap" type="number" step="0.01" value="0"></div><div class="field"><label>Autres frais</label><input id="tFees" type="number" step="0.01" value="0"></div><div class="field"><label>Émotion</label><select id="tEmotion"><option value="">Non renseignée</option><option>Calme / discipliné</option><option>Confiant</option><option>Stressé</option><option>Impatient</option><option>FOMO</option><option>Frustré</option><option>Fatigué</option><option>Euphorique</option></select></div><div class="field"><label>Biais psychologique</label><select id="tBias"><option value="">Aucun / non renseigné</option><option>FOMO</option><option>Revenge trading</option><option>Surconfiance</option><option>Hésitation</option><option>Sortie prématurée</option><option>Déplacement du SL</option><option>Surtrading</option><option>Autre</option></select></div><div class="field full"><label>Notes</label><textarea id="tNotes"></textarea></div><div class="field full"><label>Respect du plan de trading</label><div class="checks"><label><input id="tPlan" type="checkbox" style="width:auto"> J’ai respecté mon plan et mes règles sur ce trade.</label><label><input id="tRiskOk" type="checkbox" style="width:auto"> Le risque engagé respectait mon risque autorisé.</label><label><input id="tSetupOk" type="checkbox" style="width:auto"> Le setup était valide selon mes critères.</label></div></div><div class="field full"><label>Captures d’écran / fichiers (facultatif)</label><input id="tFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple><div class="tiny muted">JPEG, PNG ou WebP — 10 Mo maximum par fichier.</div></div><div class="field full"><div class="row"><button class="btn" type="submit">Enregistrer le trade</button><button class="btn light hidden" id="cancelTradeEdit" type="button">Annuler la modification</button></div></div></form></div></section><section id="calendar" class="tabpage hidden"><div class="section-title"><h2>Calendrier de performance</h2><select id="calendarAccount" style="max-width:230px"><option value="all">Tous les comptes</option></select></div><div class="panel"><div class="calendar-head"><div class="calendar-nav"><button class="btn light" id="calendarPrev" type="button">‹</button><div class="calendar-month" id="calendarMonth"></div><button class="btn light" id="calendarNext" type="button">›</button></div><button class="btn light" id="calendarToday" type="button">Aujourd'hui</button></div><div class="calendar-summary" id="calendarSummary"></div><div class="calendar-grid" id="calendarGrid"></div></div><div class="panel"><h3>Résumé hebdomadaire</h3><div class="week-summary" id="weekSummary"></div></div><div class="panel"><h3 id="calendarDayTitle">Détail de la journée</h3><div id="calendarDayTrades" class="muted tiny">Sélectionne une journée pour afficher les trades correspondants.</div></div></section><section id="analytics" class="tabpage hidden"><div class="section-title"><h2>Analyses & discipline</h2><select id="analyticsAccount" aria-label="Compte des analyses" style="max-width:230px"><option value="all">Tous les comptes</option></select><select id="analyticsPeriodFilter" aria-label="Période des analyses" style="max-width:180px" onchange="onAnalyticsPeriodChange()"><option value="all">Tout l’historique</option><option value="today">Aujourd’hui</option><option value="week" selected>Cette semaine</option><option value="month">Ce mois</option><option value="3m">3 derniers mois</option><option value="6m">6 derniers mois</option><option value="custom">Personnalisée</option></select></div><div id="analyticsCustomPeriod" class="row hidden" style="gap:6px;margin-bottom:12px"><input id="analyticsPeriodStart" type="date" aria-label="Date de début des analyses" style="max-width:160px"><input id="analyticsPeriodEnd" type="date" aria-label="Date de fin des analyses" style="max-width:160px"><button class="btn light" type="button" onclick="applyAnalyticsCustomPeriod()">Appliquer</button></div><div id="planGuard" class="panel plan-guard"></div><div class="metric-grid" id="analysisMetrics"></div><div class="panel"><h3>Statistiques avancées</h3><div id="proStats"></div></div>
+<section id="newtrade" class="tabpage hidden"><div class="section-title"><h2 id="tradePageTitle">Enregistrer un trade</h2><button class="btn light" type="button" onclick="switchTab('trades')">Retour à l'historique</button></div><div class="panel"><form id="tradeForm" class="form"><input id="tradeEditId" type="hidden"><div class="field"><label>Date</label><input id="tDate" type="date" required></div><div class="field"><label>Compte</label><select id="tAccount" required></select></div><div class="field"><label>Instrument</label><input id="tSymbol" list="assetOptions" placeholder="Ex. XAUUSD, NAS100, US30..." autocomplete="off" required><datalist id="assetOptions"></datalist><div class="tiny muted">Saisis librement n’importe quel actif. Il sera proposé automatiquement lors de tes prochains trades.</div></div><div class="field"><label>Stratégie</label><select id="tSetup"><option>SMC Setup 1</option><option>SMC Setup 2</option><option>SMC Setup 3</option><option value="">Non renseigné</option></select></div><div class="field"><label>Ordre</label><select id="tSide"><option>BUY</option><option>SELL</option></select></div><div class="field"><label>Résultat</label><select id="tResult"><option value="TP">TP</option><option value="SL">SL</option><option value="PARTIAL">CP — SL déplacé à +1R minimum</option><option value="BE">BE</option><option value="OTHER">À classer (import MT5)</option></select></div><div class="field"><label>PNL brut</label><input id="tGross" type="number" step="0.01" required></div><div class="field"><label>Commissions (valeur négative si débit)</label><input id="tCommission" type="number" step="0.01" value="0"></div><div class="field"><label>Swap</label><input id="tSwap" type="number" step="0.01" value="0"></div><div class="field"><label>Autres frais</label><input id="tFees" type="number" step="0.01" value="0"></div><div class="field"><label>Émotion</label><select id="tEmotion"><option value="">Non renseignée</option><option>Calme / discipliné</option><option>Confiant</option><option>Stressé</option><option>Impatient</option><option>FOMO</option><option>Frustré</option><option>Fatigué</option><option>Euphorique</option></select></div><div class="field"><label>Biais psychologique</label><select id="tBias"><option value="">Aucun / non renseigné</option><option>FOMO</option><option>Revenge trading</option><option>Surconfiance</option><option>Hésitation</option><option>Sortie prématurée</option><option>Déplacement du SL</option><option>Surtrading</option><option>Autre</option></select></div><div class="field full"><label>Notes</label><textarea id="tNotes"></textarea></div><div class="field full"><label>Respect du plan de trading</label><div class="checks"><label><input id="tPlan" type="checkbox" style="width:auto"> J’ai respecté mon plan et mes règles sur ce trade.</label><label><input id="tRiskOk" type="checkbox" style="width:auto"> Le risque engagé respectait mon risque autorisé.</label><label><input id="tSetupOk" type="checkbox" style="width:auto"> Le setup était valide selon mes critères.</label></div></div><div class="field full"><label>Captures d’écran / fichiers (facultatif)</label><input id="tFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple><div class="tiny muted">JPEG, PNG ou WebP — 10 Mo maximum par fichier.</div></div><div class="field full"><div class="row"><button class="btn" type="submit">Enregistrer le trade</button><button class="btn light hidden" id="cancelTradeEdit" type="button">Annuler la modification</button></div></div></form></div></section><section id="calendar" class="tabpage hidden"><div class="section-title"><h2>Calendrier de performance</h2><select id="calendarAccount" style="max-width:230px"><option value="all">Tous les comptes</option></select></div><div class="panel"><div class="calendar-head"><div class="calendar-nav"><button class="btn light" id="calendarPrev" type="button">‹</button><div class="calendar-month" id="calendarMonth"></div><button class="btn light" id="calendarNext" type="button">›</button></div><button class="btn light" id="calendarToday" type="button">Aujourd'hui</button></div><div class="calendar-summary" id="calendarSummary"></div><div class="calendar-grid" id="calendarGrid"></div></div><div class="panel"><h3>Résumé hebdomadaire</h3><div class="week-summary" id="weekSummary"></div></div><div class="panel"><h3 id="calendarDayTitle">Détail de la journée</h3><div id="calendarDayTrades" class="muted tiny">Sélectionne une journée pour afficher les trades correspondants.</div></div></section><section id="analytics" class="tabpage hidden"><div class="section-title"><h2>Analyses & discipline</h2><select id="analyticsAccount" aria-label="Compte des analyses" style="max-width:230px"><option value="all">Tous les comptes</option></select><select id="analyticsPeriodFilter" aria-label="Période des analyses" style="max-width:180px" onchange="onAnalyticsPeriodChange()"><option value="all">Tout l’historique</option><option value="today">Aujourd’hui</option><option value="week" selected>Cette semaine</option><option value="month">Ce mois</option><option value="3m">3 derniers mois</option><option value="6m">6 derniers mois</option><option value="custom">Personnalisée</option></select></div><div id="analyticsCustomPeriod" class="row hidden" style="gap:6px;margin-bottom:12px"><input id="analyticsPeriodStart" type="date" aria-label="Date de début des analyses" style="max-width:160px"><input id="analyticsPeriodEnd" type="date" aria-label="Date de fin des analyses" style="max-width:160px"><button class="btn light" type="button" onclick="applyAnalyticsCustomPeriod()">Appliquer</button></div><div id="planGuard" class="panel plan-guard"></div><div id="seriesPanel" class="panel series-panel"></div><div class="metric-grid" id="analysisMetrics"></div><div class="panel"><h3>Statistiques avancées</h3><div id="proStats"></div></div>
 <div class="panel"><h3>Performance par setup</h3><div class="tablewrap"><table><thead><tr><th>Setup</th><th>Trades</th><th>Win rate</th><th>PNL net</th><th>R moyen</th></tr></thead><tbody id="setupAnalysis"></tbody></table></div></div>
 <div class="panel"><h3>Psychologie & respect du plan</h3><div id="psychAnalysis"></div></div></section>
 <section id="backup" class="tabpage hidden"><h2>Sauvegarde & restauration</h2><div class="panel"><h3>Protéger tes données</h3><p>Les données sont synchronisées avec ton espace TradeLog dans le cloud. Exporte régulièrement une sauvegarde JSON et conserve-la dans tes fichiers ou ton espace cloud. Pour transférer ton journal ou restaurer tes données, utilise les fonctions ci-dessous.</p><div class="row"><button class="btn" id="exportBtn">Exporter ma sauvegarde</button><label class="btn light" for="importFile">Importer une sauvegarde JSON</label><input id="importFile" type="file" accept="application/json,.json" class="hidden"></div><p id="backupMsg" class="status"></p><div class="note">L’import ajoute les données sans écraser les données existantes. Les captures restent stockées dans le stockage privé du cloud ; leurs références sont conservées dans la sauvegarde.</div></div><div class="panel"><h3>À savoir</h3><ul class="muted"><li>Les données sont associées à ton compte TradeLog.</li><li>La synchronisation cloud permet de retrouver tes trades sur ordinateur et iPhone.</li><li>Les fichiers joints sont stockés dans un espace privé.</li><li>Conserve régulièrement une copie JSON de tes données.</li></ul></div></section>
@@ -3190,6 +3242,7 @@ function initTradeLog() {
 
   function renderAnalytics() {
     renderPlanGuard($("analyticsAccount")?.value || "all");
+    renderSeries($("analyticsAccount")?.value || "all");
     const analyticsTrades = analyticsTradesInPeriod(trades);
     let wins = 0,
       rrTotal = 0,
@@ -4409,6 +4462,319 @@ function initTradeLog() {
         })[c],
     );
   }
+
+  // ===== Séries de 20 trades (journal personnel) =====
+  const SERIES_SIZE = 20;
+  function seriesSettingsKey() {
+    return "tradelog_series_" + (user?.id || "local");
+  }
+  function seriesSettings() {
+    try {
+      return JSON.parse(localStorage.getItem(seriesSettingsKey()) || "{}") || {};
+    } catch {
+      return {};
+    }
+  }
+  function saveSeriesSettings(v) {
+    try {
+      localStorage.setItem(seriesSettingsKey(), JSON.stringify(v));
+    } catch {}
+  }
+  function tradeR(t) {
+    const v = Number(t.rr);
+    if (t.rr !== null && t.rr !== undefined && t.rr !== "" && Number.isFinite(v)) return v;
+    const ref = Number(t.risk_reference || riskRefFor(t.account_id, t.trade_date));
+    return ref > 0 ? Number(t.pnl_net || 0) / ref : null;
+  }
+  function resultKey(r) {
+    return r === "PARTIAL" ? "cp" : r === "OTHER" || !r ? "todo" : String(r).toLowerCase();
+  }
+  function buildSeries(accId) {
+    const list = trades
+      .filter((t) => t.account_id === accId)
+      .slice()
+      .sort(
+        (a, b) =>
+          String(a.trade_date || "").localeCompare(String(b.trade_date || "")) ||
+          String(a.created_at || "").localeCompare(String(b.created_at || "")),
+      );
+    const out = [];
+    for (let i = 0; i < list.length; i += SERIES_SIZE) {
+      const items = list.slice(i, i + SERIES_SIZE);
+      let r = 0, pnl = 0, peak = 0, dd = 0, peakP = 0, ddP = 0, cumP = 0, tp = 0, wins = 0, unknownR = 0;
+      for (const t of items) {
+        const tr = tradeR(t);
+        if (tr === null) unknownR++;
+        else r += tr;
+        pnl += Number(t.pnl_net || 0);
+        cumP += Number(t.pnl_net || 0);
+        peak = Math.max(peak, r);
+        dd = Math.min(dd, r - peak);
+        peakP = Math.max(peakP, cumP);
+        ddP = Math.min(ddP, cumP - peakP);
+        if (t.result === "TP") tp++;
+        if (Number(t.pnl_net || 0) > 0) wins++;
+      }
+      out.push({ index: out.length + 1, items, r, pnl, dd, ddP, tp, wins, unknownR, done: items.length === SERIES_SIZE });
+    }
+    return out;
+  }
+  function renderSeries(selected) {
+    const el = $("seriesPanel");
+    if (!el) return;
+    const accId = selected && selected !== "all" ? selected : getMainAccountId();
+    const acc = accounts.find((a) => a.id === accId);
+    if (!acc) {
+      el.innerHTML = "";
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+    const st = seriesSettings();
+    const target = Number(st.target) > 0 ? Number(st.target) : 4;
+    const maxDD = Number(st.dd?.[acc.id]) > 0 ? Number(st.dd[acc.id]) : null;
+    const cur = curFor(acc.id) || acc.currency || "";
+    const all = buildSeries(acc.id);
+    const series =
+      all.length && !all[all.length - 1].done
+        ? all[all.length - 1]
+        : { index: all.length + 1, items: [], r: 0, pnl: 0, dd: 0, ddP: 0, tp: 0, wins: 0, unknownR: 0, done: false };
+    const n = series.items.length, left = SERIES_SIZE - n;
+    const r2 = (v) => (v > 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + "R";
+    const dots = Array.from({ length: SERIES_SIZE }, (_, i) => {
+      const t = series.items[i];
+      if (!t) return '<span class="series-dot" title="Trade ' + (i + 1) + ' à venir"></span>';
+      const tr = tradeR(t);
+      return '<span class="series-dot ' + resultKey(t.result) + '" title="' + esc((i + 1) + " · " + formatDate(t.trade_date) + " · " + resultLabel(t.result) + (tr === null ? "" : " · " + r2(tr))) + '"></span>';
+    }).join("");
+    let mind;
+    if (!n) mind = "Nouvelle série : 20 trades devant toi. Une série se juge à la fin, pas trade par trade.";
+    else if (series.r >= 0)
+      mind = "<b>Série au-dessus de BE (" + r2(series.r) + ").</b> Continue d’appliquer le plan, il reste " + left + " trade(s) dans la série.";
+    else {
+      const need = Math.ceil(-series.r / target - 1e-9);
+      mind =
+        "<b>" + r2(series.r) + " sur la série.</b> Il te suffit de <b>" + need + " TP à " + target + "R</b> pour revenir à BE, et il reste <b>" + left + " trade(s)</b>." +
+        (need <= left ? " Tout est encore jouable : respecte ton plan sur chaque trade." : " La série suivante repart à zéro : garde le même risque et la même discipline.");
+    }
+    const riskRef = riskRefFor(acc.id, today());
+    const perTrade = maxDD ? maxDD / SERIES_SIZE : null;
+    const budgetUsed = maxDD && series.ddP < 0 ? Math.min(100, (-series.ddP / maxDD) * 100) : 0;
+    const hist = all
+      .slice()
+      .reverse()
+      .map(
+        (x) =>
+          "<tr><td>Série " + x.index + (x.done ? "" : " (en cours)") + "</td><td>" + x.items.length + "/20</td><td>" + x.tp + "</td><td>" +
+          (x.items.length ? Math.round((x.wins / x.items.length) * 100) : 0) + " %</td><td class=\"" + (x.r >= 0 ? "good" : "bad") + "\">" + r2(x.r) +
+          "</td><td class=\"" + (x.pnl >= 0 ? "good" : "bad") + "\">" + money(x.pnl) + " " + esc(cur) + "</td><td>" + r2(x.dd) + "</td></tr>",
+      )
+      .join("");
+    el.innerHTML =
+      '<div class="series-top"><div><h3>Série ' + series.index + " · " + n + "/20 trades</h3><small>" + esc(acc.name) + " · objectif minimum " + target + "R par TP · tous les trades clôturés comptent</small></div></div>" +
+      '<div class="series-dots" aria-label="Trades de la série en cours">' + dots + '</div><div class="series-axis"><span>Trade 1</span><span>Trade 20</span></div>' +
+      '<div class="series-grid">' +
+      '<div class="pg"><small>R cumulé</small><b class="' + (series.r >= 0 ? "good" : "bad") + '">' + r2(series.r) + "</b></div>" +
+      '<div class="pg"><small>TP de la série</small><b>' + series.tp + " / " + Math.max(4, Math.ceil(SERIES_SIZE / (target + 1))) + "</b></div>" +
+      '<div class="pg"><small>PNL de la série</small><b class="' + (series.pnl >= 0 ? "good" : "bad") + '">' + money(series.pnl) + " " + esc(cur) + "</b></div>" +
+      '<div class="pg"><small>Plus forte baisse</small><b>' + r2(series.dd) + "</b></div></div>" +
+      '<div class="series-mind ' + (series.r >= 0 ? "ok" : "") + '">' + mind + "</div>" +
+      (maxDD
+        ? '<div class="note" style="margin-top:12px">Budget de la série : drawdown max ' + money(maxDD) + " " + esc(cur) + " ÷ 20 = <b>" + money(perTrade) + " " + esc(cur) + " par trade</b>" +
+          (riskRef ? " · risque actuel du compte : " + money(riskRef) + " " + esc(cur) + (riskRef > perTrade * 1.001 ? " <b>(au-dessus du budget)</b>" : " (dans le budget)") : "") +
+          '<div class="series-bar" title="Part du drawdown max utilisée dans la série"><span style="width:' + budgetUsed.toFixed(1) + '%"></span></div><small>' + budgetUsed.toFixed(0) + " % du drawdown max utilisé au pire moment de la série</small></div>"
+        : "") +
+      (series.unknownR ? '<p class="muted tiny">' + series.unknownR + " trade(s) sans R calculable (risque de référence manquant) : comptés dans la série mais pas dans le R cumulé.</p>" : "") +
+      '<details class="series-history"><summary>Historique des séries (' + all.length + ")</summary>" +
+      (all.length
+        ? '<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Série</th><th>Trades</th><th>TP</th><th>Win rate</th><th>R cumulé</th><th>PNL</th><th>Plus forte baisse</th></tr></thead><tbody>' + hist + "</tbody></table></div>"
+        : '<p class="muted">Aucun trade sur ce compte pour l’instant.</p>') +
+      '<div class="series-settings"><div class="field"><label for="seriesTarget">Objectif minimum par TP (R)</label><input id="seriesTarget" type="number" min="1" step="0.5" value="' + target + '"></div>' +
+      '<div class="field"><label for="seriesDD">Drawdown max du compte (' + esc(cur || "montant") + ')</label><input id="seriesDD" type="number" min="0" step="1" placeholder="ex. 1000" value="' + (maxDD ?? "") + '"></div>' +
+      '<button class="btn light" type="button" id="seriesSave">Enregistrer</button></div></details>';
+    $("seriesSave").onclick = () => {
+      const v = seriesSettings();
+      v.target = Number($("seriesTarget").value) || 4;
+      v.dd = v.dd || {};
+      const d = Number($("seriesDD").value);
+      if (d > 0) v.dd[acc.id] = d;
+      else delete v.dd[acc.id];
+      saveSeriesSettings(v);
+      renderSeries(selected);
+    };
+  }
+
+  // ===== Point de performance (semaine / mois) pour la communauté =====
+  let reportKind = "week";
+  const isoDay = (d) =>
+    d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  function reportDefaults(kind, weekend) {
+    const n = new Date();
+    if (kind === "month") {
+      return { start: isoDay(new Date(n.getFullYear(), n.getMonth(), 1)), end: isoDay(new Date(n.getFullYear(), n.getMonth() + 1, 0)) };
+    }
+    const m = new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay() + 6) % 7));
+    return { start: isoDay(m), end: isoDay(new Date(m.getFullYear(), m.getMonth(), m.getDate() + (weekend ? 6 : 4))) };
+  }
+  function reportTrades() {
+    const acc = $("reportAccount").value,
+      a = $("reportStart").value,
+      b = $("reportEnd").value;
+    return trades
+      .filter((t) => (acc === "all" || t.account_id === acc) && String(t.trade_date || "").slice(0, 10) >= a && String(t.trade_date || "").slice(0, 10) <= b)
+      .slice()
+      .sort((x, y) => String(x.trade_date || "").localeCompare(String(y.trade_date || "")));
+  }
+  function buildReportText() {
+    const list = reportTrades(),
+      accId = $("reportAccount").value,
+      acc = accounts.find((a) => a.id === accId),
+      cur = curFor(accId),
+      d = (v) => formatDate(v).slice(0, 5),
+      r2 = (v) => (v > 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + "R";
+    const count = (k) => list.filter((t) => t.result === k).length;
+    let r = 0, pnl = 0, wins = 0;
+    list.forEach((t) => {
+      const tr = tradeR(t);
+      if (tr !== null) r += tr;
+      pnl += Number(t.pnl_net || 0);
+      if (Number(t.pnl_net || 0) > 0) wins++;
+    });
+    const cap = acc ? startCapital(acc) : 0;
+    const pct = cap > 0 ? " (" + (pnl >= 0 ? "+" : "") + ((pnl / cap) * 100).toFixed(2).replace(".", ",") + " %)" : "";
+    const head =
+      (reportKind === "week" ? "📊 POINT DE LA SEMAINE" : "📅 POINT DU MOIS") +
+      "\n🗓️ Du " + formatDate($("reportStart").value) + " au " + formatDate($("reportEnd").value) +
+      (acc ? "\n💼 Compte : " + acc.name : "");
+    const sum =
+      "\n\n• Trades : " + list.length + " (" + count("TP") + " TP · " + count("PARTIAL") + " CP · " + count("BE") + " BE · " + count("SL") + " SL" + (count("OTHER") ? " · " + count("OTHER") + " à classer" : "") + ")" +
+      "\n• Win rate : " + (list.length ? Math.round((wins / list.length) * 100) : 0) + " %" +
+      "\n• Résultat : " + r2(r) + " | " + (pnl >= 0 ? "+" : "") + money(pnl) + (cur ? " " + cur : "") + pct;
+    let detail = "";
+    if (reportKind === "week" && list.length) {
+      detail =
+        "\n\nDétail des trades :\n" +
+        list
+          .map((t, i) => {
+            const tr = tradeR(t);
+            return (i + 1) + ". " + d(t.trade_date) + " · " + (t.symbol || "") + " " + (t.side || "") + " · " + resultLabel(t.result) + (tr === null ? "" : " · " + r2(tr));
+          })
+          .join("\n") +
+        "\n\n📎 Captures jointes";
+    }
+    if (reportKind === "month" && list.length) {
+      const weeks = {};
+      list.forEach((t) => {
+        const x = new Date(String(t.trade_date).slice(0, 10) + "T12:00:00");
+        const m = new Date(x.getFullYear(), x.getMonth(), x.getDate() - ((x.getDay() + 6) % 7));
+        const k = isoDay(m);
+        weeks[k] = weeks[k] || { n: 0, r: 0 };
+        weeks[k].n++;
+        weeks[k].r += tradeR(t) || 0;
+      });
+      detail =
+        "\n\nPar semaine :\n" +
+        Object.keys(weeks)
+          .sort()
+          .map((k, i) => "Semaine " + (i + 1) + " (dès le " + d(k) + ") : " + weeks[k].n + " trade(s) · " + r2(weeks[k].r))
+          .join("\n");
+    }
+    return head + sum + detail + (list.length ? "" : "\n\nAucun trade sur la période.");
+  }
+  let reportFiles = [];
+  async function loadReportShots() {
+    const wrap = $("reportShotsWrap"), box = $("reportShots");
+    reportFiles = [];
+    if (reportKind !== "week") {
+      wrap.classList.add("hidden");
+      return;
+    }
+    wrap.classList.remove("hidden");
+    const list = reportTrades().filter((t) => t.screenshot_paths?.length);
+    const total = list.reduce((n, t) => n + t.screenshot_paths.length, 0);
+    box.innerHTML = total ? '<p class="muted tiny">Chargement des captures…</p>' : '<p class="muted tiny">Aucune capture enregistrée sur les trades de la semaine.</p>';
+    $("reportShotsCount").textContent = total ? "(" + total + ")" : "";
+    if (!total) return;
+    const figs = [];
+    for (const [i, t] of reportTrades().entries()) {
+      for (const path of t.screenshot_paths || []) {
+        try {
+          const { data } = await sb.storage.from("trade-screenshots").createSignedUrl(path, 600);
+          if (!data?.signedUrl) continue;
+          const blob = await (await fetch(data.signedUrl)).blob();
+          const name = "trade-" + (i + 1) + "-" + formatDate(t.trade_date).replace(/\//g, "-") + "." + ((blob.type || "image/jpeg").split("/")[1] || "jpg");
+          reportFiles.push(new File([blob], name, { type: blob.type || "image/jpeg" }));
+          figs.push('<figure><img alt="Capture du trade ' + (i + 1) + '" src="' + URL.createObjectURL(blob) + '"><figcaption>Trade ' + (i + 1) + " · " + esc(resultLabel(t.result)) + "</figcaption></figure>");
+        } catch (e) {
+          console.warn("capture", path, e);
+        }
+      }
+    }
+    box.innerHTML = figs.join("") || '<p class="muted tiny">Les captures n’ont pas pu être chargées.</p>';
+  }
+  function refreshReport(resetDates) {
+    if (resetDates) {
+      const dft = reportDefaults(reportKind, $("reportWeekend").checked);
+      $("reportStart").value = dft.start;
+      $("reportEnd").value = dft.end;
+    }
+    document.querySelectorAll("[data-report-kind]").forEach((b) => b.classList.toggle("active", b.dataset.reportKind === reportKind));
+    $("reportWeekend").closest(".field").classList.toggle("hidden", reportKind !== "week");
+    $("reportHint").textContent =
+      reportKind === "week"
+        ? "Par défaut du lundi au vendredi. Tu peux changer les dates, par exemple pour compter les derniers jours du mois dans la 1re semaine du mois suivant."
+        : "Par défaut du 1er au dernier jour du mois. Tu peux avancer ou reculer les dates selon la règle de la communauté.";
+    $("reportText").value = buildReportText();
+    msg("reportStatus", "");
+    loadReportShots();
+  }
+  function openReport() {
+    const sel = $("reportAccount");
+    sel.innerHTML = accounts.map((a) => '<option value="' + esc(a.id) + '">' + (a.id === getMainAccountId() ? "★ " : "") + esc(a.name) + "</option>").join("");
+    sel.value = getMainAccountId() || accounts[0]?.id || "";
+    $("reportOverlay").classList.remove("hidden");
+    refreshReport(true);
+  }
+  $("openReport")?.addEventListener("click", openReport);
+  $("reportClose")?.addEventListener("click", () => $("reportOverlay").classList.add("hidden"));
+  document.querySelectorAll("[data-report-kind]").forEach((b) =>
+    b.addEventListener("click", () => {
+      reportKind = b.dataset.reportKind;
+      refreshReport(true);
+    }),
+  );
+  ["reportAccount", "reportStart", "reportEnd"].forEach((id) => $(id)?.addEventListener("change", () => refreshReport(false)));
+  $("reportWeekend")?.addEventListener("change", () => refreshReport(true));
+  async function copyReport() {
+    try {
+      await navigator.clipboard.writeText($("reportText").value);
+      return true;
+    } catch {
+      $("reportText").select();
+      return document.execCommand && document.execCommand("copy");
+    }
+  }
+  $("reportCopy")?.addEventListener("click", async () => {
+    msg("reportStatus", (await copyReport()) ? "Message copié. Colle-le dans WhatsApp." : "Copie impossible : sélectionne le texte et copie-le.", "ok");
+  });
+  $("reportShare")?.addEventListener("click", async () => {
+    const text = $("reportText").value;
+    await copyReport();
+    const withFiles = reportKind === "week" && reportFiles.length && navigator.canShare && navigator.canShare({ files: reportFiles });
+    try {
+      if (withFiles) {
+        await navigator.share({ files: reportFiles, text });
+        msg("reportStatus", "Envoyé. Le message est aussi copié : si WhatsApp n’a gardé que les captures, colle-le en légende.", "ok");
+      } else if (navigator.share) {
+        await navigator.share({ text });
+        msg("reportStatus", "Partage ouvert.", "ok");
+      } else {
+        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+      }
+    } catch (e) {
+      if (e?.name !== "AbortError") msg("reportStatus", "Partage impossible : " + (e?.message || e) + ". Le message est copié.", "err");
+    }
+  });
   function openPasswordRecovery() {
     if ($("recoveryOverlay")) return;
     const box = document.createElement("div");
@@ -4491,6 +4857,20 @@ function initTradeLog() {
   $("tDate").value = today();
 }
 </script>
+<div id="reportOverlay" class="report-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reportTitle"><div class="panel report-card">
+<div class="report-head"><h2 id="reportTitle">Point de performance</h2><button class="btn light" type="button" id="reportClose" aria-label="Fermer">✕</button></div>
+<div class="report-kind" role="tablist"><button type="button" class="active" data-report-kind="week">Semaine</button><button type="button" data-report-kind="month">Mois</button></div>
+<div class="form report-form"><div class="field"><label for="reportAccount">Compte</label><select id="reportAccount"></select></div>
+<div class="field"><label for="reportStart">Du</label><input id="reportStart" type="date"></div>
+<div class="field"><label for="reportEnd">Au</label><input id="reportEnd" type="date"></div>
+<div class="field report-weekend"><label><input id="reportWeekend" type="checkbox"> Inclure le week-end (indices)</label></div></div>
+<p class="muted tiny" id="reportHint"></p>
+<label class="report-label" for="reportText">Message (modifiable avant l’envoi)</label>
+<textarea id="reportText" rows="12"></textarea>
+<div id="reportShotsWrap"><div class="report-label">Captures jointes <span id="reportShotsCount" class="muted"></span></div><div id="reportShots" class="report-shots"></div></div>
+<p id="reportStatus" class="status"></p>
+<div class="row report-actions"><button class="btn light" type="button" id="reportCopy">Copier le message</button><button class="btn" type="button" id="reportShare">Partager sur WhatsApp</button></div>
+</div></div>
 <script>
 // Enregistre explicitement le service worker et vérifie sa version à chaque ouverture.
 if('serviceWorker' in navigator){
