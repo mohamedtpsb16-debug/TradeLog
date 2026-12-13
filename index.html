@@ -498,11 +498,12 @@ select.quick{padding:4px 6px;border-radius:8px;border:1px solid #d8b45a;backgrou
 .report-shots img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .report-shots figcaption{font-size:11px;color:var(--muted);margin-top:3px}
 .report-actions{justify-content:flex-end;gap:8px}
+.report-sign summary{cursor:pointer;font-weight:650;font-size:13px}.report-sign textarea{width:100%;margin:8px 0;border-radius:12px;padding:10px}
 @media(max-width:720px){.report-form{grid-template-columns:1fr 1fr}.report-form .field:first-child{grid-column:1/-1}.report-actions .btn{flex:1}}
 .series-dots{max-width:640px}
 .report-card{overflow-x:hidden}
 .report-card .form,.report-card .field{min-width:0}
-.report-form{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
+.report-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
 .report-form input,.report-form select{width:100%;min-width:0}
 .report-weekend label{flex-direction:row;justify-content:flex-start;width:auto}
 .report-weekend input[type=checkbox]{width:18px;height:18px;min-height:0;flex:0 0 auto;margin:0}
@@ -4625,61 +4626,149 @@ function initTradeLog() {
       .slice()
       .sort((x, y) => String(x.trade_date || "").localeCompare(String(y.trade_date || "")));
   }
+  const MONTHS_FR = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+  const DEFAULT_SIGNATURE = "Trader Mohamed\n\nLe meilleur reste à venir. La cohérence crée les résultats. 📊✅\n\nTGV-SCHOOL — Gold-Market";
+  function reportSignature() {
+    try {
+      return localStorage.getItem("tradelog_report_signature_" + (user?.id || "local")) ?? DEFAULT_SIGNATURE;
+    } catch {
+      return DEFAULT_SIGNATURE;
+    }
+  }
+  const pad2 = (n) => String(n).padStart(2, "0");
+  // RR arrondis au dixième, comme dans les bilans de la communauté : -1 RR, +8.5 RR, 00 RR
+  function rrTxt(v, sign = true) {
+    const x = Math.round((Number(v) || 0) * 10) / 10;
+    if (x === 0) return "00 RR";
+    const t = String(Math.abs(x)).replace(/\.0$/, "");
+    return (x < 0 ? "-" : sign ? "+" : "") + t + " RR";
+  }
+  function monthPhrase(i, upper) {
+    const m = MONTHS_FR[i];
+    const elide = /^[AEIOUÂÉ]/i.test(m);
+    return upper ? (elide ? "D’" : "DE ") + m.toUpperCase() : (elide ? "d’" : "de ") + m;
+  }
+  function marketLabel(list) {
+    const syms = [...new Set(list.map((t) => String(t.symbol || "").toUpperCase()).filter(Boolean))];
+    if (!syms.length || syms.every((x) => x.startsWith("XAU") || x === "GOLD")) return "GOLD";
+    return syms.map((x) => (x.startsWith("XAU") ? "GOLD" : x)).filter((x, i, arr) => arr.indexOf(x) === i).join(" / ");
+  }
+  const resultEmoji = (r) => (r === "TP" || r === "PARTIAL" ? "✅" : r === "SL" ? "❌" : r === "BE" ? "⭕" : "❔");
+  // Chaque trade est arrondi au dixième avant addition : les totaux correspondent aux lignes affichées.
+  const rr1 = (t) => Math.round((tradeR(t) || 0) * 10) / 10;
+  const sumRR = (list) => Math.round(list.reduce((n, t) => n + rr1(t), 0) * 10) / 10;
+  function sumBy(list, res) {
+    return sumRR(list.filter((t) => t.result === res));
+  }
+  function suggestedWeekNo(endIso) {
+    const f = new Date(endIso + "T12:00:00");
+    const fri = new Date(f.getFullYear(), f.getMonth(), f.getDate() - ((f.getDay() + 2) % 7));
+    return { no: Math.floor((fri.getDate() - 1) / 7) + 1, month: fri.getMonth() };
+  }
+  function monthWeeks(list, startIso, endIso) {
+    const s0 = new Date(startIso + "T12:00:00"), e0 = new Date(endIso + "T12:00:00");
+    let m = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() - ((s0.getDay() + 6) % 7));
+    const weeks = [];
+    while (m <= e0) {
+      const mon = isoDay(m), fri = isoDay(new Date(m.getFullYear(), m.getMonth(), m.getDate() + 4)), sun = isoDay(new Date(m.getFullYear(), m.getMonth(), m.getDate() + 6));
+      const items = list.filter((t) => {
+        const d = String(t.trade_date || "").slice(0, 10);
+        return d >= mon && d <= sun;
+      });
+      if ((fri >= startIso && fri <= endIso) || items.length) weeks.push(items);
+      m = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 7);
+    }
+    return weeks;
+  }
   function buildReportText() {
     const list = reportTrades(),
-      accId = $("reportAccount").value,
-      acc = accounts.find((a) => a.id === accId),
-      cur = curFor(accId),
-      d = (v) => formatDate(v).slice(0, 5),
-      r2 = (v) => (v > 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + "R";
-    const count = (k) => list.filter((t) => t.result === k).length;
-    let r = 0, pnl = 0, wins = 0;
-    list.forEach((t) => {
-      const tr = tradeR(t);
-      if (tr !== null) r += tr;
-      pnl += Number(t.pnl_net || 0);
-      if (Number(t.pnl_net || 0) > 0) wins++;
+      market = marketLabel(list),
+      mi = Number($("reportMonth").value),
+      sign = reportSignature().trim(),
+      count = (k) => list.filter((t) => t.result === k).length,
+      total = sumRR(list);
+    if (reportKind === "week") {
+      const lines = [
+        "🟧🟧🟧 Performance semaine " + ($("reportWeekNo").value || "1") + ", mois " + monthPhrase(mi, false) + " (" + market + ")",
+        "",
+        list.length ? "J’ai exécuté " + pad2(list.length) + " Trade" + (list.length > 1 ? "s" : "") + " cette semaine." : "Aucun trade exécuté cette semaine.",
+      ];
+      if (list.length) {
+        lines.push("", "Voici le point de la semaine 👇👇👇", "");
+        list.forEach((t, i) => {
+          const tr = tradeR(t);
+          lines.push("Trade " + (i + 1) + " : " + resultLabel(t.result) + " " + resultEmoji(t.result) + " " + (tr === null ? "RR non calculé" : rrTxt(tr)), "");
+        });
+        lines.push(
+          "Bilan :",
+          "",
+          "Total TP : " + (count("TP") ? rrTxt(sumBy(list, "TP")) : "00"),
+          "",
+          "Total SL : " + (count("SL") ? rrTxt(sumBy(list, "SL")) : "00"),
+          "",
+          "Total CP : " + (count("PARTIAL") ? rrTxt(sumBy(list, "PARTIAL")) : "00"),
+          "",
+          "Total BE : " + (count("BE") && Math.round(sumBy(list, "BE") * 10) ? rrTxt(sumBy(list, "BE")) : "00"),
+        );
+        if (count("OTHER")) lines.push("", "À classer : " + pad2(count("OTHER")) + " trade(s)");
+      }
+      lines.push("", "♦️♦️♦️ PERFORMANCE SEMAINE : " + rrTxt(total) + " " + (total >= 0 ? "✅📈" : "❌📉"));
+      if (sign) lines.push("", sign);
+      return lines.join("\n");
+    }
+    const weeks = monthWeeks(list, $("reportStart").value, $("reportEnd").value);
+    const active = weeks.filter((w) => w.length).length, idle = weeks.length - active;
+    const gained = sumRR(list.filter((t) => rr1(t) > 0)),
+      lost = sumRR(list.filter((t) => rr1(t) < 0)),
+      wins = count("TP") + count("PARTIAL");
+    const lines = [
+      "🟧🟧🟧 BILAN GLOBAL DU MOIS " + monthPhrase(mi, true) + " — " + market,
+      "",
+      "Le mois " + monthPhrase(mi, false) + " a été marqué par " + active + " semaine" + (active > 1 ? "s" : "") + " d’activité" + (idle ? " et " + idle + " semaine" + (idle > 1 ? "s" : "") + " sans prise de position" : "") + ".",
+      "",
+      "Voici le bilan global 👇👇👇",
+      "",
+      "📊 PERFORMANCE PAR SEMAINE",
+      "",
+    ];
+    weeks.forEach((w, i) => {
+      if (!w.length) {
+        lines.push("Semaine " + (i + 1) + " : Aucun trade — 00 RR", "");
+        return;
+      }
+      const r = sumRR(w), c = (k) => w.filter((t) => t.result === k).length;
+      lines.push(
+        "Semaine " + (i + 1) + " : " + rrTxt(r) + " " + (r >= 0 ? "✅" : "❌"),
+        pad2(w.length) + " trade" + (w.length > 1 ? "s" : "") + " — " + pad2(c("TP")) + " TP" + (c("PARTIAL") ? " — " + pad2(c("PARTIAL")) + " CP" : "") + (c("BE") ? " — " + pad2(c("BE")) + " BE" : "") + " — " + pad2(c("SL")) + " SL",
+        "",
+      );
     });
-    const cap = acc ? startCapital(acc) : 0;
-    const pct = cap > 0 ? " (" + (pnl >= 0 ? "+" : "") + ((pnl / cap) * 100).toFixed(2).replace(".", ",") + " %)" : "";
-    const head =
-      (reportKind === "week" ? "📊 POINT DE LA SEMAINE" : "📅 POINT DU MOIS") +
-      "\n🗓️ Du " + formatDate($("reportStart").value) + " au " + formatDate($("reportEnd").value) +
-      (acc ? "\n💼 Compte : " + acc.name : "");
-    const sum =
-      "\n\n• Trades : " + list.length + " (" + count("TP") + " TP · " + count("PARTIAL") + " CP · " + count("BE") + " BE · " + count("SL") + " SL" + (count("OTHER") ? " · " + count("OTHER") + " à classer" : "") + ")" +
-      "\n• Win rate : " + (list.length ? Math.round((wins / list.length) * 100) : 0) + " %" +
-      "\n• Résultat : " + r2(r) + " | " + (pnl >= 0 ? "+" : "") + money(pnl) + (cur ? " " + cur : "") + pct;
-    let detail = "";
-    if (reportKind === "week" && list.length) {
-      detail =
-        "\n\nDétail des trades :\n" +
-        list
-          .map((t, i) => {
-            const tr = tradeR(t);
-            return (i + 1) + ". " + d(t.trade_date) + " · " + (t.symbol || "") + " " + (t.side || "") + " · " + resultLabel(t.result) + (tr === null ? "" : " · " + r2(tr));
-          })
-          .join("\n") +
-        "\n\n📎 Captures jointes";
-    }
-    if (reportKind === "month" && list.length) {
-      const weeks = {};
-      list.forEach((t) => {
-        const x = new Date(String(t.trade_date).slice(0, 10) + "T12:00:00");
-        const m = new Date(x.getFullYear(), x.getMonth(), x.getDate() - ((x.getDay() + 6) % 7));
-        const k = isoDay(m);
-        weeks[k] = weeks[k] || { n: 0, r: 0 };
-        weeks[k].n++;
-        weeks[k].r += tradeR(t) || 0;
-      });
-      detail =
-        "\n\nPar semaine :\n" +
-        Object.keys(weeks)
-          .sort()
-          .map((k, i) => "Semaine " + (i + 1) + " (dès le " + d(k) + ") : " + weeks[k].n + " trade(s) · " + r2(weeks[k].r))
-          .join("\n");
-    }
-    return head + sum + detail + (list.length ? "" : "\n\nAucun trade sur la période.");
+    lines.push(
+      "━━━━━━━━━━━━",
+      "",
+      "♦️♦️♦️ BILAN DU MOIS",
+      "",
+      "Total Trades : " + pad2(list.length),
+      "",
+      "Total TP : " + pad2(count("TP")) + " ✅",
+      "",
+    );
+    if (count("PARTIAL")) lines.push("Total CP : " + pad2(count("PARTIAL")) + " ✅", "");
+    lines.push(
+      "Total SL : " + pad2(count("SL")) + " ❌",
+      "",
+      "Total BE : " + pad2(count("BE")) + " ⭕",
+      "",
+      "RR gagnés : " + rrTxt(gained),
+      "",
+      "RR perdus : " + rrTxt(lost),
+      "",
+      "🔥 PERFORMANCE DU MOIS : " + rrTxt(total) + " " + (total >= 0 ? "✅" : "❌"),
+      "",
+      "Win Rate : " + (list.length ? String(Math.round((wins / list.length) * 1000) / 10) : "0") + " %",
+    );
+    if (sign) lines.push("", sign);
+    return lines.join("\n");
   }
   let reportFiles = [];
   async function loadReportShots() {
@@ -4712,12 +4801,18 @@ function initTradeLog() {
     }
     box.innerHTML = figs.join("") || '<p class="muted tiny">Les captures n’ont pas pu être chargées.</p>';
   }
-  function refreshReport(resetDates) {
+  function refreshReport(resetDates, datesChanged) {
     if (resetDates) {
       const dft = reportDefaults(reportKind, $("reportWeekend").checked);
       $("reportStart").value = dft.start;
       $("reportEnd").value = dft.end;
     }
+    if (resetDates || datesChanged) {
+      const sw = suggestedWeekNo($("reportEnd").value);
+      $("reportWeekNo").value = sw.no;
+      $("reportMonth").value = String(reportKind === "week" ? sw.month : new Date($("reportStart").value + "T12:00:00").getMonth() + (new Date($("reportStart").value + "T12:00:00").getDate() > 20 ? 1 : 0)) % 12 + "";
+    }
+    $("reportWeekNoField").classList.toggle("hidden", reportKind !== "week");
     document.querySelectorAll("[data-report-kind]").forEach((b) => b.classList.toggle("active", b.dataset.reportKind === reportKind));
     $("reportWeekend").closest(".field").classList.toggle("hidden", reportKind !== "week");
     $("reportHint").textContent =
@@ -4732,6 +4827,8 @@ function initTradeLog() {
     const sel = $("reportAccount");
     sel.innerHTML = accounts.map((a) => '<option value="' + esc(a.id) + '">' + (a.id === getMainAccountId() ? "★ " : "") + esc(a.name) + "</option>").join("");
     sel.value = getMainAccountId() || accounts[0]?.id || "";
+    $("reportMonth").innerHTML = MONTHS_FR.map((m, i) => '<option value="' + i + '">' + m + "</option>").join("");
+    $("reportSignature").value = reportSignature();
     $("reportOverlay").classList.remove("hidden");
     refreshReport(true);
   }
@@ -4743,7 +4840,15 @@ function initTradeLog() {
       refreshReport(true);
     }),
   );
-  ["reportAccount", "reportStart", "reportEnd"].forEach((id) => $(id)?.addEventListener("change", () => refreshReport(false)));
+  ["reportStart", "reportEnd"].forEach((id) => $(id)?.addEventListener("change", () => refreshReport(false, true)));
+  ["reportAccount", "reportWeekNo", "reportMonth"].forEach((id) => $(id)?.addEventListener("change", () => refreshReport(false)));
+  $("reportSignSave")?.addEventListener("click", () => {
+    try {
+      localStorage.setItem("tradelog_report_signature_" + (user?.id || "local"), $("reportSignature").value);
+    } catch {}
+    refreshReport(false);
+    msg("reportStatus", "Signature enregistrée.", "ok");
+  });
   $("reportWeekend")?.addEventListener("change", () => refreshReport(true));
   async function copyReport() {
     try {
@@ -4863,10 +4968,11 @@ function initTradeLog() {
 <div class="form report-form"><div class="field"><label for="reportAccount">Compte</label><select id="reportAccount"></select></div>
 <div class="field"><label for="reportStart">Du</label><input id="reportStart" type="date"></div>
 <div class="field"><label for="reportEnd">Au</label><input id="reportEnd" type="date"></div>
-<div class="field report-weekend"><label><input id="reportWeekend" type="checkbox"> Inclure le week-end (indices)</label></div></div>
+<div class="field" id="reportWeekNoField"><label for="reportWeekNo">Semaine n°</label><input id="reportWeekNo" type="number" min="1" max="6"></div><div class="field"><label for="reportMonth">Mois</label><select id="reportMonth"></select></div><div class="field report-weekend"><label><input id="reportWeekend" type="checkbox"> Inclure le week-end (indices)</label></div></div>
 <p class="muted tiny" id="reportHint"></p>
 <label class="report-label" for="reportText">Message (modifiable avant l’envoi)</label>
 <textarea id="reportText" rows="12"></textarea>
+<details class="report-sign"><summary>Signature du message</summary><textarea id="reportSignature" rows="5"></textarea><button class="btn light" type="button" id="reportSignSave">Enregistrer la signature</button></details>
 <div id="reportShotsWrap"><div class="report-label">Captures jointes <span id="reportShotsCount" class="muted"></span></div><div id="reportShots" class="report-shots"></div></div>
 <p id="reportStatus" class="status"></p>
 <div class="row report-actions"><button class="btn light" type="button" id="reportCopy">Copier le message</button><button class="btn" type="button" id="reportShare">Partager sur WhatsApp</button></div>
