@@ -648,6 +648,7 @@ function initTradeLog() {
   function setMainAccount(id) {
     if (!accounts.some((a) => a.id === id)) return;
     localStorage.setItem(mainAccountStorageKey(), id);
+    pushCloudSettings();
     if ($("dashAccount")) $("dashAccount").value = id;
     if ($("filterAccount")) $("filterAccount").value = id;
     if ($("calendarAccount")) $("calendarAccount").value = id;
@@ -1505,6 +1506,7 @@ function initTradeLog() {
         String(b.created_at || "").localeCompare(String(a.created_at || "")),
     );
     riskChanges = rr.data || [];
+    await loadCloudSettings();
     const movementResponse = await sb
       .from("account_movements")
       .select("*")
@@ -4484,6 +4486,69 @@ function initTradeLog() {
     );
   }
 
+
+  // ===== Réglages synchronisés entre appareils (stockés dans le profil du compte Supabase) =====
+  let cloudPushTimer = null;
+  function localSettingsSnapshot() {
+    const out = {};
+    const main = localStorage.getItem(mainAccountStorageKey());
+    if (main) out.main_account = main;
+    const series = seriesSettings();
+    if (series && (series.target || (series.dd && Object.keys(series.dd).length))) out.series = series;
+    const sig = localStorage.getItem("tradelog_report_signature_" + (user?.id || "local"));
+    if (sig !== null) out.signature = sig;
+    return out;
+  }
+  function applySettingsLocally(v) {
+    try {
+      if (v.main_account) localStorage.setItem(mainAccountStorageKey(), v.main_account);
+      if (v.series) localStorage.setItem(seriesSettingsKey(), JSON.stringify(v.series));
+      if (typeof v.signature === "string") localStorage.setItem("tradelog_report_signature_" + (user?.id || "local"), v.signature);
+    } catch {}
+  }
+  async function loadCloudSettings() {
+    try {
+      const res = await Promise.race([sb.auth.getUser(), new Promise((r) => setTimeout(() => r(null), 6000))]);
+      if (!res) return;
+      const cloud = res?.data?.user?.user_metadata?.tradelog_settings;
+      const local = localSettingsSnapshot();
+      if (!cloud) {
+        if (Object.keys(local).length) pushCloudSettings(0);
+        return;
+      }
+      // Le cloud fait foi ; on complète seulement ce qu'il ne contient pas encore.
+      const norm = (v) => ({
+        main_account: v.main_account || null,
+        series: { target: v.series?.target ?? null, dd: v.series?.dd || {} },
+        signature: typeof v.signature === "string" ? v.signature : null,
+      });
+      const c = norm(cloud), l = norm(local);
+      const merged = {
+        main_account: c.main_account || l.main_account,
+        series: { target: c.series.target ?? l.series.target, dd: { ...l.series.dd, ...c.series.dd } },
+        signature: c.signature ?? l.signature,
+      };
+      applySettingsLocally({
+        main_account: merged.main_account,
+        series: merged.series.target || Object.keys(merged.series.dd).length ? merged.series : null,
+        signature: merged.signature,
+      });
+      if (JSON.stringify(merged) !== JSON.stringify(c)) pushCloudSettings(0);
+    } catch (e) {
+      console.warn("Réglages cloud indisponibles", e);
+    }
+  }
+  function pushCloudSettings(delay = 800) {
+    clearTimeout(cloudPushTimer);
+    cloudPushTimer = setTimeout(async () => {
+      try {
+        const { error } = await sb.auth.updateUser({ data: { tradelog_settings: localSettingsSnapshot() } });
+        if (error) console.warn("Sauvegarde des réglages", error.message);
+      } catch (e) {
+        console.warn("Sauvegarde des réglages", e);
+      }
+    }, delay);
+  }
   // ===== Séries de 20 trades (journal personnel) =====
   const SERIES_SIZE = 20;
   function seriesSettingsKey() {
@@ -4500,6 +4565,7 @@ function initTradeLog() {
     try {
       localStorage.setItem(seriesSettingsKey(), JSON.stringify(v));
     } catch {}
+    pushCloudSettings();
   }
   function tradeR(t) {
     const v = Number(t.rr);
@@ -4906,6 +4972,7 @@ function initTradeLog() {
     try {
       localStorage.setItem("tradelog_report_signature_" + (user?.id || "local"), $("reportSignature").value);
     } catch {}
+    pushCloudSettings();
     refreshReport(false);
     msg("reportStatus", "Signature enregistrée.", "ok");
   });
