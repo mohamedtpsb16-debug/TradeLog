@@ -1,4 +1,4 @@
-const CACHE='tradelog-static-v33';
+const CACHE='tradelog-static-v34';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./apple-touch-icon.png'];
 
 self.addEventListener('install',event=>{

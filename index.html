@@ -533,6 +533,32 @@ select.quick{padding:4px 6px;border-radius:8px;border:1px solid #d8b45a;backgrou
 .report-account-list label{display:flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:550;cursor:pointer;background:#fff}
 .report-account-list input{width:16px;height:16px;min-height:0;margin:0}
 .report-account-list small{color:var(--muted)}
+
+/* Parcours : présentation soignée */
+.parcours-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 10px;padding:14px 18px;border-radius:16px;background:linear-gradient(90deg,#f3efff,#faf9ff);border:1px solid #e6e0fb;border-left:4px solid var(--primary,#643bee)}
+.parcours-head.plain{background:#f7f7fa;border-color:#ececf2;border-left-color:#b9bccb}
+.parcours-title{display:grid;gap:2px}
+.parcours-title small{font-size:11.5px;font-weight:650;color:var(--muted);letter-spacing:.2px}
+.parcours-title b{font-size:16px;color:var(--ink)}
+.parcours-stats{display:flex;gap:18px;flex-wrap:wrap}
+.parcours-stats span{display:grid;gap:1px;text-align:right}
+.parcours-stats small{font-size:11px;color:var(--muted);font-weight:600}
+.parcours-stats b{font-size:14px}
+.form-subtitle{display:grid;gap:3px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.form-subtitle b{font-size:14px;color:var(--ink)}
+/* Comptes inclus dans le point de performance */
+.report-account-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.report-account-list label.report-acc{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
+.report-account-list label.report-acc:has(input:checked){border-color:#cfc2fb;background:#f7f4ff}
+.report-account-list input{width:18px;height:18px;min-height:0;margin:0;flex:0 0 auto;accent-color:var(--primary,#643bee)}
+.report-acc-body{display:grid;gap:4px;min-width:0}
+.report-acc-name{font-weight:650;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.report-acc-star{color:#d39b1e;margin-right:5px}
+.report-acc-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.report-acc-meta .acc-badge{margin-left:0}
+.report-acc-pc{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:720px){.report-account-list{grid-template-columns:1fr}.parcours-stats{gap:12px;width:100%;justify-content:space-between}.parcours-stats span{text-align:left}}
+.report-shots>p{grid-column:1/-1;margin:0}
 </style><style id="dashboard-series">
 #dashboard .series-mini{padding:0 !important}
 body #dashboard .metric-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -550,7 +576,7 @@ body #dashboard .metric-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 
 <div class="metric-grid" id="metrics"></div><div id="dashSeries" class="panel series-mini"></div><div class="chart-grid" style="margin:14px 0"><div class="chart-box"><h3>Évolution du PNL cumulé</h3><div id="pnlChart"></div></div><div class="chart-box"><h3>Répartition des résultats</h3><div id="resultChart"></div></div></div>
 </section>
-<section id="accounts" class="tabpage hidden"><div class="row"><h2>Comptes & paramètres de risque</h2><button class="btn gold" id="addAccount">+ Ajouter un compte</button></div><div class="note">Le risque de référence est calculé sur le capital initial et le pourcentage de risque en vigueur à la date du trade, jamais sur le solde évolutif.</div><div id="accountList"></div><details class="panel movement-accordion"><summary class="movement-summary"><span><strong>Dépôts & retraits</strong><small>Enregistrer ou consulter les mouvements de fonds</small></span><span class="movement-toggle">Ouvrir <b aria-hidden="true">⌄</b></span></summary><div class="movement-content"><p class="tiny muted">Enregistre les mouvements de fonds pour calculer le solde de chaque compte sans les confondre avec les performances de trading.</p><form id="movementForm" class="form"><div class="field"><label>Compte</label><select id="movementAccount" required></select></div><div class="field"><label>Type de mouvement</label><select id="movementType"><option value="deposit">Dépôt</option><option value="withdrawal">Retrait</option></select></div><div class="field"><label>Montant</label><input id="movementAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Date</label><input id="movementDate" type="date" required></div><div class="field full"><label>Note (facultative)</label><input id="movementNote" maxlength="250" placeholder="Commentaire"></div><div class="field full"><button class="btn" type="submit">Enregistrer le mouvement</button></div></form><div id="movementHistory" class="tiny muted"></div></div></details><div class="panel hidden" id="accountEditor"><h3 id="accountFormTitle">Nouveau compte</h3><form id="accountForm" class="form"><input id="aId" type="hidden"><div class="field"><label>Nom du compte</label><input id="aName" required placeholder="GOAT Funded Trader — Compte 1"></div><div class="field"><label>Broker</label><input id="aBroker" list="brokerOptions" placeholder="GOAT Funded Trader, Exness, Deriv..."><datalist id="brokerOptions"><option>GOAT Funded Trader</option><option>Exness</option><option>Deriv</option></datalist></div><div class="field"><label>Capital initial</label><input id="aCapital" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Risque par trade (%)</label><input id="aRisk" type="number" min="0.01" max="100" step="0.01" value="1" required></div><div class="field"><label>Date d'effet</label><input id="aDate" type="date" required></div><div class="field"><label>Devise</label><select id="aCurrency"><option>USD</option><option>EUR</option><option>GBP</option></select></div><div class="field"><label for="aParcours">Parcours (challenge)</label><input id="aParcours" list="parcoursOptions" placeholder="ex. FundedNext 10k – 2027"><datalist id="parcoursOptions"></datalist></div><div class="field"><label for="aStatus">Statut du compte</label><select id="aStatus"><option value="actif">Actif</option><option value="valide">Validé (phase suivante)</option><option value="funded">Funded</option><option value="perdu">Perdu</option><option value="archive">Archivé</option></select></div><div class="field full"><label class="inline-check"><input id="aReport" type="checkbox"> Inclure ce compte dans le point de performance (communauté)</label><small class="muted tiny">Un nouveau compte du même challenge : mets le même parcours. Un challenge perdu puis repris : nouveau parcours. Les comptes cochés sont regroupés dans le point de la semaine et du mois.</small></div><div class="field full"><div class="row"><button class="btn" type="submit">Enregistrer le compte</button><button class="btn light" type="button" id="cancelAccount">Annuler</button></div></div></form></div></section>
+<section id="accounts" class="tabpage hidden"><div class="row"><h2>Comptes & paramètres de risque</h2><button class="btn gold" id="addAccount">+ Ajouter un compte</button></div><div class="note">Le risque de référence est calculé sur le capital initial et le pourcentage de risque en vigueur à la date du trade, jamais sur le solde évolutif.</div><div id="accountList"></div><details class="panel movement-accordion"><summary class="movement-summary"><span><strong>Dépôts & retraits</strong><small>Enregistrer ou consulter les mouvements de fonds</small></span><span class="movement-toggle">Ouvrir <b aria-hidden="true">⌄</b></span></summary><div class="movement-content"><p class="tiny muted">Enregistre les mouvements de fonds pour calculer le solde de chaque compte sans les confondre avec les performances de trading.</p><form id="movementForm" class="form"><div class="field"><label>Compte</label><select id="movementAccount" required></select></div><div class="field"><label>Type de mouvement</label><select id="movementType"><option value="deposit">Dépôt</option><option value="withdrawal">Retrait</option></select></div><div class="field"><label>Montant</label><input id="movementAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Date</label><input id="movementDate" type="date" required></div><div class="field full"><label>Note (facultative)</label><input id="movementNote" maxlength="250" placeholder="Commentaire"></div><div class="field full"><button class="btn" type="submit">Enregistrer le mouvement</button></div></form><div id="movementHistory" class="tiny muted"></div></div></details><div class="panel hidden" id="accountEditor"><h3 id="accountFormTitle">Nouveau compte</h3><form id="accountForm" class="form"><input id="aId" type="hidden"><div class="field"><label>Nom du compte</label><input id="aName" required placeholder="GOAT Funded Trader — Compte 1"></div><div class="field"><label>Broker</label><input id="aBroker" list="brokerOptions" placeholder="GOAT Funded Trader, Exness, Deriv..."><datalist id="brokerOptions"><option>GOAT Funded Trader</option><option>Exness</option><option>Deriv</option></datalist></div><div class="field"><label>Capital initial</label><input id="aCapital" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Risque par trade (%)</label><input id="aRisk" type="number" min="0.01" max="100" step="0.01" value="1" required></div><div class="field"><label>Date d'effet</label><input id="aDate" type="date" required></div><div class="field"><label>Devise</label><select id="aCurrency"><option>USD</option><option>EUR</option><option>GBP</option></select></div><div class="field full form-subtitle"><b>Parcours & statut</b><small class="muted tiny">Un nouveau compte du même challenge : même parcours. Un challenge perdu puis repris : nouveau parcours.</small></div><div class="field"><label for="aParcours">Parcours (challenge)</label><input id="aParcours" list="parcoursOptions" placeholder="ex. FundedNext 10k – 2027"><datalist id="parcoursOptions"></datalist></div><div class="field"><label for="aStatus">Statut du compte</label><select id="aStatus"><option value="actif">Actif</option><option value="valide">Validé (phase suivante)</option><option value="funded">Funded</option><option value="perdu">Perdu</option><option value="archive">Archivé</option></select></div><div class="field full"><label class="inline-check"><input id="aReport" type="checkbox"> Inclure ce compte dans le point de performance (communauté)</label><small class="muted tiny">Les comptes cochés sont regroupés dans le point de la semaine et du mois.</small></div><div class="field full"><div class="row"><button class="btn" type="submit">Enregistrer le compte</button><button class="btn light" type="button" id="cancelAccount">Annuler</button></div></div></form></div></section>
 <section id="trades" class="tabpage hidden">
 <div class="section-title"><h2>Historique des trades</h2><div class="row history-actions"><button class="btn light" type="button" id="openReport">Point de performance</button><button class="btn" type="button" onclick="openNewTrade()">＋ Ajouter un trade</button></div></div>
 <div class="panel"><div class="form">
@@ -1971,9 +1997,9 @@ function initTradeLog() {
                 pr = pts.reduce((n, t) => n + (tradeR(t) || 0), 0),
                 pp = pts.reduce((n, t) => n + Number(t.pnl_net || 0), 0);
               head =
-                '<div class="parcours-head"><b>Parcours · ' + esc(pc) + '</b><div class="tiny muted">' + ids.length + " compte(s) · " + pts.length + " trade(s) · " + (pr >= 0 ? "+" : "") + pr.toFixed(2).replace(".", ",") + "R · PNL " + money(pp) + "</div></div>";
+                '<div class="parcours-head"><div class="parcours-title"><small>Parcours</small><b>' + esc(pc) + '</b></div><div class="parcours-stats"><span><small>Comptes</small><b>' + ids.length + "</b></span><span><small>Trades</small><b>" + pts.length + '</b></span><span><small>R cumulé</small><b class="' + (pr >= 0 ? "good" : "bad") + '">' + (pr >= 0 ? "+" : "") + pr.toFixed(2).replace(".", ",") + 'R</b></span><span><small>PNL</small><b class="' + (pp >= 0 ? "good" : "bad") + '">' + money(pp) + "</b></span></div></div>";
             } else if (orderedAccounts.some((x) => (metaAll[x.id]?.parcours || "").trim())) {
-              head = '<div class="parcours-head"><b>Comptes hors parcours</b></div>';
+              head = '<div class="parcours-head plain"><div class="parcours-title"><small>Autres comptes</small><b>Hors parcours</b></div></div>';
             }
           }
           const st = accountStatus(a.id);
@@ -5091,10 +5117,15 @@ function initTradeLog() {
   function openReport() {
     const list = accounts.slice().sort((x, y) => Number(accountInReport(y.id)) - Number(accountInReport(x.id)));
     $("reportAccounts").innerHTML = list
-      .map(
-        (a) =>
-          '<label><input type="checkbox" value="' + esc(a.id) + '"' + (accountInReport(a.id) ? " checked" : "") + "> " + esc(accountLabel(a, { star: true })) + (accountMeta(a.id).parcours ? " <small>· " + esc(accountMeta(a.id).parcours) + "</small>" : "") + "</label>",
-      )
+      .map((a) => {
+        const st = accountStatus(a.id),
+          pc = accountMeta(a.id).parcours;
+        return (
+          '<label class="report-acc"><input type="checkbox" value="' + esc(a.id) + '"' + (accountInReport(a.id) ? " checked" : "") + '><span class="report-acc-body"><span class="report-acc-name">' +
+          (a.id === getMainAccountId() ? '<span class="report-acc-star" title="Compte principal">★</span>' : "") + esc(a.name) +
+          '</span><span class="report-acc-meta"><span class="acc-badge ' + st + '">' + ACCOUNT_STATUS[st] + "</span>" + (pc ? '<span class="report-acc-pc">' + esc(pc) + "</span>" : "") + "</span></span></label>"
+        );
+      })
       .join("");
     $("reportMonth").innerHTML = MONTHS_FR.map((m, i) => '<option value="' + i + '">' + m + "</option>").join("");
     $("reportSignature").value = reportSignature();
