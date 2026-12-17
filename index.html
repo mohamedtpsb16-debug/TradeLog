@@ -3047,7 +3047,9 @@ function initTradeLog() {
       return;
     }
     const paths = [...(existing?.screenshot_paths || [])];
-    for (const file of files) {
+    if (files.length) msg("syncStatus", "Compression des captures…");
+    for (const original of files) {
+      const file = await compressImage(original);
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_"),
         path =
           user.id +
@@ -4471,6 +4473,40 @@ function initTradeLog() {
         if (btn) btn.disabled = false;
       }
     };
+  }
+  // Réduit les captures avant l'envoi (1920 px max, WebP ou JPEG qualité 0,82) pour économiser le stockage.
+  async function compressImage(file) {
+    if (!/^image\/(png|jpe?g|webp|heic|heif)$/i.test(file.type || "")) return file;
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise((ok, ko) => {
+        const i = new Image();
+        i.onload = () => ok(i);
+        i.onerror = ko;
+        i.src = url;
+      });
+      const max = 1920,
+        k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * k),
+        h = Math.round(img.naturalHeight * k);
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, w, h);
+      g.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      const toBlob = (type) => new Promise((r) => c.toBlob(r, type, 0.82));
+      let blob = await toBlob("image/webp");
+      if (!blob || blob.type !== "image/webp") blob = await toBlob("image/jpeg");
+      if (!blob || blob.size >= file.size) return file;
+      const ext = blob.type === "image/webp" ? "webp" : "jpg";
+      return new File([blob], file.name.replace(/\.[^.]+$/, "") + "." + ext, { type: blob.type });
+    } catch (e) {
+      console.warn("Compression impossible, fichier envoyé tel quel", e);
+      return file;
+    }
   }
   function esc(s) {
     return String(s ?? "").replace(
