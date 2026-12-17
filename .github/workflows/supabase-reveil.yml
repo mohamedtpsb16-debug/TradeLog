@@ -24,8 +24,8 @@ jobs:
           for i in 1 2 3; do
             code=$(curl -s -o /tmp/r.txt -w "%{http_code}" \
               "$SUPABASE_URL/rest/v1/trading_accounts?select=id&limit=1" \
-              -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY")
-            echo "Réponse Supabase : $code"
+              -H "apikey: $SUPABASE_KEY")
+            echo "Réponse Supabase : $code $(head -c 200 /tmp/r.txt)"
             if [ "$code" = "200" ]; then exit 0; fi
             sleep 20
           done
