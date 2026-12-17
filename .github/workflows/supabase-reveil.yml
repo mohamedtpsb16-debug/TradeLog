@@ -18,7 +18,7 @@ jobs:
       - name: Lecture légère de la base
         env:
           SUPABASE_URL: https://zmktcetxtwkaguxmnjdt.supabase.co
-          # Clé publique (déjà présente dans l'appli) : la lecture est anonyme, aucune donnée n'est exposée.
+          # Clé publique (déjà présente dans l'appli) : requête anonyme, la base répond sans exposer aucune donnée.
           SUPABASE_KEY: sb_publishable__Smj6ecrYFvW6_xad_rCOQ_ns5SzvS7
         run: |
           for i in 1 2 3; do
@@ -26,7 +26,8 @@ jobs:
               "$SUPABASE_URL/rest/v1/trading_accounts?select=id&limit=1" \
               -H "apikey: $SUPABASE_KEY")
             echo "Réponse Supabase : $code $(head -c 200 /tmp/r.txt)"
-            if [ "$code" = "200" ]; then exit 0; fi
+            # 200, ou refus d'accès renvoyé par Postgres (42501) : dans les deux cas la base a répondu, donc elle est réveillée.
+            if [ "$code" = "200" ] || grep -q '"42501"' /tmp/r.txt; then echo "Base active."; exit 0; fi
             sleep 20
           done
           echo "Supabase n'a pas répondu (projet peut-être déjà en pause : le relancer depuis le tableau de bord)."
