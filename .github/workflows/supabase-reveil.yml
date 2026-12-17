@@ -1,0 +1,38 @@
+# Réveil automatique : lit la base TradeLog tous les 3 jours pour que Supabase
+# (offre gratuite) ne mette pas le projet en pause après 7 jours sans activité.
+name: Réveil Supabase
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *" # tous les 3 jours à 06:17 (heure de Ouagadougou)
+  workflow_dispatch: {}
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lecture légère de la base
+        env:
+          SUPABASE_URL: https://zmktcetxtwkaguxmnjdt.supabase.co
+          # Clé publique (déjà présente dans l'appli) : la lecture est anonyme, aucune donnée n'est exposée.
+          SUPABASE_KEY: sb_publishable__Smj6ecrYFvW6_xad_rCOQ_ns5SzvS7
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /tmp/r.txt -w "%{http_code}" \
+              "$SUPABASE_URL/rest/v1/trading_accounts?select=id&limit=1" \
+              -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY")
+            echo "Réponse Supabase : $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "Supabase n'a pas répondu (projet peut-être déjà en pause : le relancer depuis le tableau de bord)."
+          exit 1
+      - name: Garder la tâche planifiée active
+        # GitHub désactive les tâches planifiées après 60 jours sans activité du dépôt ; on la réactive à chaque passage.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-reveil.yml/enable" || true

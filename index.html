@@ -522,6 +522,17 @@ select.quick{padding:4px 6px;border-radius:8px;border:1px solid #d8b45a;backgrou
 .series-mini-link{color:var(--primary,#643bee);font-weight:650;white-space:nowrap}
 
 @media(max-width:720px){.series-mini-btn{padding:12px}.series-mini .series-dots{gap:3px}}
+
+.inline-check{display:flex!important;gap:8px;align-items:center;font-weight:600}
+.inline-check input{width:18px!important;height:18px;min-height:0;flex:0 0 auto;margin:0}
+.acc-badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;margin-left:6px;vertical-align:middle}
+.acc-badge.actif{background:#e7f7ef;color:#16834f}.acc-badge.valide{background:#ede8ff;color:#5b3fd6}.acc-badge.funded{background:#fff3d6;color:#8a6412}.acc-badge.perdu{background:#fdeaea;color:#c43c4c}.acc-badge.archive{background:#efeff3;color:#6b6f80}
+.parcours-head{margin:18px 0 8px;padding:12px 14px;border-radius:14px;background:#f4f1ff;border:1px solid #e4defb}
+.parcours-head b{font-size:15px}.parcours-head .tiny{margin-top:3px}
+.report-account-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.report-account-list label{display:flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:550;cursor:pointer;background:#fff}
+.report-account-list input{width:16px;height:16px;min-height:0;margin:0}
+.report-account-list small{color:var(--muted)}
 </style><style id="dashboard-series">
 #dashboard .series-mini{padding:0 !important}
 body #dashboard .metric-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -539,7 +550,7 @@ body #dashboard .metric-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 
 <div class="metric-grid" id="metrics"></div><div id="dashSeries" class="panel series-mini"></div><div class="chart-grid" style="margin:14px 0"><div class="chart-box"><h3>Évolution du PNL cumulé</h3><div id="pnlChart"></div></div><div class="chart-box"><h3>Répartition des résultats</h3><div id="resultChart"></div></div></div>
 </section>
-<section id="accounts" class="tabpage hidden"><div class="row"><h2>Comptes & paramètres de risque</h2><button class="btn gold" id="addAccount">+ Ajouter un compte</button></div><div class="note">Le risque de référence est calculé sur le capital initial et le pourcentage de risque en vigueur à la date du trade, jamais sur le solde évolutif.</div><div id="accountList"></div><details class="panel movement-accordion"><summary class="movement-summary"><span><strong>Dépôts & retraits</strong><small>Enregistrer ou consulter les mouvements de fonds</small></span><span class="movement-toggle">Ouvrir <b aria-hidden="true">⌄</b></span></summary><div class="movement-content"><p class="tiny muted">Enregistre les mouvements de fonds pour calculer le solde de chaque compte sans les confondre avec les performances de trading.</p><form id="movementForm" class="form"><div class="field"><label>Compte</label><select id="movementAccount" required></select></div><div class="field"><label>Type de mouvement</label><select id="movementType"><option value="deposit">Dépôt</option><option value="withdrawal">Retrait</option></select></div><div class="field"><label>Montant</label><input id="movementAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Date</label><input id="movementDate" type="date" required></div><div class="field full"><label>Note (facultative)</label><input id="movementNote" maxlength="250" placeholder="Commentaire"></div><div class="field full"><button class="btn" type="submit">Enregistrer le mouvement</button></div></form><div id="movementHistory" class="tiny muted"></div></div></details><div class="panel hidden" id="accountEditor"><h3 id="accountFormTitle">Nouveau compte</h3><form id="accountForm" class="form"><input id="aId" type="hidden"><div class="field"><label>Nom du compte</label><input id="aName" required placeholder="GOAT Funded Trader — Compte 1"></div><div class="field"><label>Broker</label><input id="aBroker" list="brokerOptions" placeholder="GOAT Funded Trader, Exness, Deriv..."><datalist id="brokerOptions"><option>GOAT Funded Trader</option><option>Exness</option><option>Deriv</option></datalist></div><div class="field"><label>Capital initial</label><input id="aCapital" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Risque par trade (%)</label><input id="aRisk" type="number" min="0.01" max="100" step="0.01" value="1" required></div><div class="field"><label>Date d'effet</label><input id="aDate" type="date" required></div><div class="field"><label>Devise</label><select id="aCurrency"><option>USD</option><option>EUR</option><option>GBP</option></select></div><div class="field full"><div class="row"><button class="btn" type="submit">Enregistrer le compte</button><button class="btn light" type="button" id="cancelAccount">Annuler</button></div></div></form></div></section>
+<section id="accounts" class="tabpage hidden"><div class="row"><h2>Comptes & paramètres de risque</h2><button class="btn gold" id="addAccount">+ Ajouter un compte</button></div><div class="note">Le risque de référence est calculé sur le capital initial et le pourcentage de risque en vigueur à la date du trade, jamais sur le solde évolutif.</div><div id="accountList"></div><details class="panel movement-accordion"><summary class="movement-summary"><span><strong>Dépôts & retraits</strong><small>Enregistrer ou consulter les mouvements de fonds</small></span><span class="movement-toggle">Ouvrir <b aria-hidden="true">⌄</b></span></summary><div class="movement-content"><p class="tiny muted">Enregistre les mouvements de fonds pour calculer le solde de chaque compte sans les confondre avec les performances de trading.</p><form id="movementForm" class="form"><div class="field"><label>Compte</label><select id="movementAccount" required></select></div><div class="field"><label>Type de mouvement</label><select id="movementType"><option value="deposit">Dépôt</option><option value="withdrawal">Retrait</option></select></div><div class="field"><label>Montant</label><input id="movementAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Date</label><input id="movementDate" type="date" required></div><div class="field full"><label>Note (facultative)</label><input id="movementNote" maxlength="250" placeholder="Commentaire"></div><div class="field full"><button class="btn" type="submit">Enregistrer le mouvement</button></div></form><div id="movementHistory" class="tiny muted"></div></div></details><div class="panel hidden" id="accountEditor"><h3 id="accountFormTitle">Nouveau compte</h3><form id="accountForm" class="form"><input id="aId" type="hidden"><div class="field"><label>Nom du compte</label><input id="aName" required placeholder="GOAT Funded Trader — Compte 1"></div><div class="field"><label>Broker</label><input id="aBroker" list="brokerOptions" placeholder="GOAT Funded Trader, Exness, Deriv..."><datalist id="brokerOptions"><option>GOAT Funded Trader</option><option>Exness</option><option>Deriv</option></datalist></div><div class="field"><label>Capital initial</label><input id="aCapital" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Risque par trade (%)</label><input id="aRisk" type="number" min="0.01" max="100" step="0.01" value="1" required></div><div class="field"><label>Date d'effet</label><input id="aDate" type="date" required></div><div class="field"><label>Devise</label><select id="aCurrency"><option>USD</option><option>EUR</option><option>GBP</option></select></div><div class="field"><label for="aParcours">Parcours (challenge)</label><input id="aParcours" list="parcoursOptions" placeholder="ex. FundedNext 10k – 2027"><datalist id="parcoursOptions"></datalist></div><div class="field"><label for="aStatus">Statut du compte</label><select id="aStatus"><option value="actif">Actif</option><option value="valide">Validé (phase suivante)</option><option value="funded">Funded</option><option value="perdu">Perdu</option><option value="archive">Archivé</option></select></div><div class="field full"><label class="inline-check"><input id="aReport" type="checkbox"> Inclure ce compte dans le point de performance (communauté)</label><small class="muted tiny">Un nouveau compte du même challenge : mets le même parcours. Un challenge perdu puis repris : nouveau parcours. Les comptes cochés sont regroupés dans le point de la semaine et du mois.</small></div><div class="field full"><div class="row"><button class="btn" type="submit">Enregistrer le compte</button><button class="btn light" type="button" id="cancelAccount">Annuler</button></div></div></form></div></section>
 <section id="trades" class="tabpage hidden">
 <div class="section-title"><h2>Historique des trades</h2><div class="row history-actions"><button class="btn light" type="button" id="openReport">Point de performance</button><button class="btn" type="button" onclick="openNewTrade()">＋ Ajouter un trade</button></div></div>
 <div class="panel"><div class="form">
@@ -1880,8 +1891,7 @@ function initTradeLog() {
               '<option value="' +
               a.id +
               '">' +
-              (a.id === mainId ? "★ " : "") +
-              esc(a.name) +
+              esc(accountLabel(a, { star: true })) +
               "</option>",
           )
           .join("");
@@ -1935,9 +1945,38 @@ function initTradeLog() {
           );
         })
         .join("") || "Aucun mouvement enregistré.";
+    const metaAll = accountMetaAll(),
+      orderedAccounts = accounts
+        .slice()
+        .sort((x, y) => {
+          // Parcours du compte principal d'abord, puis les autres parcours, puis les comptes hors parcours.
+          const mainPc = (metaAll[getMainAccountId()]?.parcours || "").trim(),
+            rank = (a) => {
+              const pc = (metaAll[a.id]?.parcours || "").trim();
+              return !pc ? 2 : pc === mainPc ? 0 : 1;
+            };
+          return rank(x) - rank(y) || (metaAll[x.id]?.parcours || "").localeCompare(metaAll[y.id]?.parcours || "") || String(x.created_at || "").localeCompare(String(y.created_at || ""));
+        });
+    let lastParcours = null;
     $("accountList").innerHTML =
-      accounts
+      orderedAccounts
         .map((a) => {
+          const pc = (metaAll[a.id]?.parcours || "").trim();
+          let head = "";
+          if (pc !== lastParcours) {
+            lastParcours = pc;
+            if (pc) {
+              const ids = accounts.filter((x) => (metaAll[x.id]?.parcours || "").trim() === pc).map((x) => x.id),
+                pts = trades.filter((t) => ids.includes(t.account_id)),
+                pr = pts.reduce((n, t) => n + (tradeR(t) || 0), 0),
+                pp = pts.reduce((n, t) => n + Number(t.pnl_net || 0), 0);
+              head =
+                '<div class="parcours-head"><b>Parcours · ' + esc(pc) + '</b><div class="tiny muted">' + ids.length + " compte(s) · " + pts.length + " trade(s) · " + (pr >= 0 ? "+" : "") + pr.toFixed(2).replace(".", ",") + "R · PNL " + money(pp) + "</div></div>";
+            } else if (orderedAccounts.some((x) => (metaAll[x.id]?.parcours || "").trim())) {
+              head = '<div class="parcours-head"><b>Comptes hors parcours</b></div>';
+            }
+          }
+          const st = accountStatus(a.id);
           const ts = trades.filter((t) => t.account_id === a.id),
             p = ts.reduce((v, t) => v + Number(t.pnl_net || 0), 0),
             moves = fundMovements.filter((m) => m.account_id === a.id),
@@ -1951,9 +1990,10 @@ function initTradeLog() {
             versions = riskChanges.filter((x) => x.account_id === a.id).length,
             isMain = getMainAccountId() === a.id;
           return (
+            head +
             '<div class="account-card"><div class="row"><div><b>' +
             esc(a.name) +
-            "</b> " +
+            '</b><span class="acc-badge ' + st + '">' + ACCOUNT_STATUS[st] + "</span> " +
             (isMain
               ? '<span class="status ok">★ Compte principal</span>'
               : "") +
@@ -2789,6 +2829,7 @@ function initTradeLog() {
       capital = Number($("aCapital").value),
       risk = Number($("aRisk").value),
       date = $("aDate").value;
+    let savedAccountId = id;
     const payload = {
       account_name: $("aName").value.trim(),
       broker: $("aBroker").value.trim(),
@@ -2850,7 +2891,13 @@ function initTradeLog() {
       if (he) {
         alert("Compte créé, mais historique non enregistré : " + he.message);
       }
+      savedAccountId = data.id;
     }
+    setAccountMeta(savedAccountId, {
+      parcours: $("aParcours").value.trim(),
+      status: $("aStatus").value,
+      report: $("aReport").checked,
+    });
     $("accountForm").reset();
     $("aId").value = "";
     $("accountEditor").classList.add("hidden");
@@ -2878,6 +2925,11 @@ function initTradeLog() {
     $("aRisk").value = a?.risk ?? 1;
     $("aDate").value = today();
     $("aCurrency").value = a?.currency || "USD";
+    const meta = a ? accountMeta(a.id) : {};
+    $("parcoursOptions").innerHTML = parcoursNames().map((x) => '<option value="' + esc(x) + '"></option>').join("");
+    $("aParcours").value = meta.parcours || "";
+    $("aStatus").value = meta.status || "actif";
+    $("aReport").checked = a ? accountInReport(a.id) : true;
     $("accountEditor").classList.remove("hidden");
     $("accountEditor").scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -4523,6 +4575,46 @@ function initTradeLog() {
   }
 
 
+
+  // ===== Parcours de challenge et statut des comptes (réglages synchronisés) =====
+  const ACCOUNT_STATUS = { actif: "Actif", valide: "Validé", funded: "Funded", perdu: "Perdu", archive: "Archivé" };
+  function accountMetaKey() {
+    return "tradelog_account_meta_" + (user?.id || "local");
+  }
+  function accountMetaAll() {
+    try {
+      return JSON.parse(localStorage.getItem(accountMetaKey()) || "{}") || {};
+    } catch {
+      return {};
+    }
+  }
+  function accountMeta(id) {
+    return accountMetaAll()[id] || {};
+  }
+  function setAccountMeta(id, patch) {
+    const all = accountMetaAll();
+    all[id] = { ...(all[id] || {}), ...patch, updated: Date.now() };
+    try {
+      localStorage.setItem(accountMetaKey(), JSON.stringify(all));
+    } catch {}
+    pushCloudSettings();
+  }
+  function accountStatus(id) {
+    return accountMeta(id).status || "actif";
+  }
+  function accountInReport(id) {
+    const m = accountMeta(id);
+    return m.report === true || (m.report === undefined && id === getMainAccountId());
+  }
+  function accountLabel(a, opts = {}) {
+    const st = accountStatus(a.id),
+      m = accountMeta(a.id);
+    return (opts.star && a.id === getMainAccountId() ? "★ " : "") + a.name + (st !== "actif" ? " (" + ACCOUNT_STATUS[st].toLowerCase() + ")" : "") + (opts.parcours && m.parcours ? " · " + m.parcours : "");
+  }
+  function parcoursNames() {
+    const all = accountMetaAll();
+    return [...new Set(accounts.map((a) => (all[a.id]?.parcours || "").trim()).filter(Boolean))].sort((x, y) => x.localeCompare(y));
+  }
   // ===== Réglages synchronisés entre appareils (stockés dans le profil du compte Supabase) =====
   let cloudPushTimer = null;
   function localSettingsSnapshot() {
@@ -4533,6 +4625,8 @@ function initTradeLog() {
     if (series && (series.target || (series.dd && Object.keys(series.dd).length))) out.series = series;
     const sig = localStorage.getItem("tradelog_report_signature_" + (user?.id || "local"));
     if (sig !== null) out.signature = sig;
+    const meta = accountMetaAll();
+    if (Object.keys(meta).length) out.accounts = meta;
     return out;
   }
   function applySettingsLocally(v) {
@@ -4540,6 +4634,7 @@ function initTradeLog() {
       if (v.main_account) localStorage.setItem(mainAccountStorageKey(), v.main_account);
       if (v.series) localStorage.setItem(seriesSettingsKey(), JSON.stringify(v.series));
       if (typeof v.signature === "string") localStorage.setItem("tradelog_report_signature_" + (user?.id || "local"), v.signature);
+      if (v.accounts && Object.keys(v.accounts).length) localStorage.setItem(accountMetaKey(), JSON.stringify(v.accounts));
     } catch {}
   }
   async function loadCloudSettings() {
@@ -4557,17 +4652,25 @@ function initTradeLog() {
         main_account: v.main_account || null,
         series: { target: v.series?.target ?? null, dd: v.series?.dd || {} },
         signature: typeof v.signature === "string" ? v.signature : null,
+        accounts: v.accounts || {},
       });
       const c = norm(cloud), l = norm(local);
       const merged = {
         main_account: c.main_account || l.main_account,
         series: { target: c.series.target ?? l.series.target, dd: { ...l.series.dd, ...c.series.dd } },
         signature: c.signature ?? l.signature,
+        accounts: (() => {
+          // Pour chaque compte, la modification la plus récente l'emporte.
+          const out = { ...l.accounts };
+          for (const [k, v] of Object.entries(c.accounts)) if (!out[k] || (v.updated || 0) >= (out[k].updated || 0)) out[k] = v;
+          return out;
+        })(),
       };
       applySettingsLocally({
         main_account: merged.main_account,
         series: merged.series.target || Object.keys(merged.series.dd).length ? merged.series : null,
         signature: merged.signature,
+        accounts: merged.accounts,
       });
       if (JSON.stringify(merged) !== JSON.stringify(c)) pushCloudSettings(0);
     } catch (e) {
@@ -4781,11 +4884,11 @@ function initTradeLog() {
     return { start: isoDay(m), end: isoDay(new Date(m.getFullYear(), m.getMonth(), m.getDate() + (weekend ? 6 : 4))) };
   }
   function reportTrades() {
-    const acc = $("reportAccount").value,
+    const sel = new Set([...document.querySelectorAll("#reportAccounts input:checked")].map((x) => x.value)),
       a = $("reportStart").value,
       b = $("reportEnd").value;
     return trades
-      .filter((t) => (acc === "all" || t.account_id === acc) && String(t.trade_date || "").slice(0, 10) >= a && String(t.trade_date || "").slice(0, 10) <= b)
+      .filter((t) => sel.has(t.account_id) && String(t.trade_date || "").slice(0, 10) >= a && String(t.trade_date || "").slice(0, 10) <= b)
       // Le point de performance de la communauté ne concerne que l'or.
       .filter((t) => /^(XAU|GOLD)/i.test(String(t.symbol || "")))
       .slice()
@@ -4986,9 +5089,13 @@ function initTradeLog() {
     loadReportShots();
   }
   function openReport() {
-    const sel = $("reportAccount");
-    sel.innerHTML = accounts.map((a) => '<option value="' + esc(a.id) + '">' + (a.id === getMainAccountId() ? "★ " : "") + esc(a.name) + "</option>").join("");
-    sel.value = getMainAccountId() || accounts[0]?.id || "";
+    const list = accounts.slice().sort((x, y) => Number(accountInReport(y.id)) - Number(accountInReport(x.id)));
+    $("reportAccounts").innerHTML = list
+      .map(
+        (a) =>
+          '<label><input type="checkbox" value="' + esc(a.id) + '"' + (accountInReport(a.id) ? " checked" : "") + "> " + esc(accountLabel(a, { star: true })) + (accountMeta(a.id).parcours ? " <small>· " + esc(accountMeta(a.id).parcours) + "</small>" : "") + "</label>",
+      )
+      .join("");
     $("reportMonth").innerHTML = MONTHS_FR.map((m, i) => '<option value="' + i + '">' + m + "</option>").join("");
     $("reportSignature").value = reportSignature();
     $("reportOverlay").classList.remove("hidden");
@@ -5003,7 +5110,8 @@ function initTradeLog() {
     }),
   );
   ["reportStart", "reportEnd"].forEach((id) => $(id)?.addEventListener("change", () => refreshReport(false, true)));
-  ["reportAccount", "reportWeekNo", "reportMonth"].forEach((id) => $(id)?.addEventListener("change", () => refreshReport(false)));
+  ["reportWeekNo", "reportMonth"].forEach((id) => $(id)?.addEventListener("change", () => refreshReport(false)));
+  $("reportAccounts")?.addEventListener("change", () => refreshReport(false));
   $("reportSignSave")?.addEventListener("click", () => {
     try {
       localStorage.setItem("tradelog_report_signature_" + (user?.id || "local"), $("reportSignature").value);
@@ -5128,11 +5236,11 @@ function initTradeLog() {
 <div id="reportOverlay" class="report-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reportTitle"><div class="panel report-card">
 <div class="report-head"><h2 id="reportTitle">Point de performance</h2><button class="btn light" type="button" id="reportClose" aria-label="Fermer">✕</button></div>
 <div class="report-kind" role="tablist"><button type="button" class="active" data-report-kind="week">Semaine</button><button type="button" data-report-kind="month">Mois</button></div>
-<div class="form report-form"><div class="field"><label for="reportAccount">Compte</label><select id="reportAccount"></select></div>
+<div class="form report-form">
 <div class="field"><label for="reportStart">Du</label><input id="reportStart" type="date"></div>
 <div class="field"><label for="reportEnd">Au</label><input id="reportEnd" type="date"></div>
 <div class="field" id="reportWeekNoField"><label for="reportWeekNo">Semaine n°</label><input id="reportWeekNo" type="number" min="1" max="6"></div><div class="field"><label for="reportMonth">Mois</label><select id="reportMonth"></select></div><div class="field report-weekend"><label><input id="reportWeekend" type="checkbox"> Inclure le week-end (indices)</label></div></div>
-<p class="muted tiny" id="reportHint"></p>
+<div class="report-accounts"><div class="report-label">Comptes inclus</div><div id="reportAccounts" class="report-account-list"></div></div><p class="muted tiny" id="reportHint"></p>
 <label class="report-label" for="reportText">Message (modifiable avant l’envoi)</label>
 <textarea id="reportText" rows="12"></textarea>
 <details class="report-sign"><summary>Signature du message</summary><textarea id="reportSignature" rows="5"></textarea><button class="btn light" type="button" id="reportSignSave">Enregistrer la signature</button></details>
