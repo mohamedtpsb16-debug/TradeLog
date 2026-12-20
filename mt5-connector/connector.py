@@ -148,6 +148,7 @@ def read_history(days: int = 90, login: int | None = None, server: str | None = 
                 "volume": float(d.volume), "price": float(d.price), "commission": float(d.commission),
                 "swap": float(d.swap), "profit": float(d.profit), "fee": float(d.fee),
                 "comment": str(d.comment), "external_id": str(d.external_id),
+                "reason": int(getattr(d, "reason", -1)),
             }
             rows.append(row)
             # MT5 DEAL_TYPE_BALANCE (2) represents cash balance operations.
