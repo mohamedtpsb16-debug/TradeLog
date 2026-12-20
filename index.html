@@ -632,8 +632,8 @@ body #dashboard .metric-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
  function load(index){
   if(index>=urls.length){const el=document.getElementById('authMsg');if(el)el.textContent='Impossible de charger le module sécurisé. Vérifie ta connexion puis actualise TradeLog.';return}
   const tag=document.createElement('script');tag.src=urls[index];tag.async=true;
-  tag.onload=function(){const start=function(){try{window.__tradelogLoginReady=true;initTradeLog()}catch(error){console.error('TradeLog startup:',error);const el=document.getElementById('authMsg');if(el)el.textContent='Erreur au démarrage : '+(error.message||String(error))}};/* Le module Supabase peut arriver (depuis le cache) avant que la page soit entièrement lue : on attend alors la fin du chargement. */if(typeof initTradeLog==='function')start();else document.addEventListener('DOMContentLoaded',start,{once:true})};
-  tag.onerror=function(){tag.remove();load(index+1)};
+  tag.onload=function(){const start=function(){try{window.__tradelogLoginReady=true;initTradeLog()}catch(error){console.error('TradeLog startup:',error);const el=document.getElementById('authMsg');if(el)el.textContent='Erreur au démarrage : '+(error.message||String(error))}};/* Le module Supabase peut arriver (depuis le cache) avant que la page soit entièrement lue : on attend alors la fin du chargement. */var tries=0;(function wait(){if(typeof initTradeLog==='function')return start();if(++tries>100){const el=document.getElementById('authMsg');if(el)el.textContent='Erreur au démarrage : '+(window.__tradelogScriptError||'le code de l’appli ne s’est pas chargé')+'. Recharge la page (Ctrl + Maj + R).';return}setTimeout(wait,100)})()};
+  tag.onerror=function(){tag.remove();load(index+1)};window.addEventListener('error',function(e){if(e&&e.message)window.__tradelogScriptError=e.message+(e.lineno?' (ligne '+e.lineno+')':'')});
   document.head.appendChild(tag);
  }
  load(0);
