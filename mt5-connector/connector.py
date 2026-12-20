@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import secrets
+import sys
 import threading
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -11,12 +12,25 @@ from urllib.parse import urlparse, parse_qs
 
 HOST = "127.0.0.1"
 PORT = 8765
+APP_URL = "https://tradelog-a9m.pages.dev/"
 ALLOWED_ORIGINS = {
+    "https://tradelog-a9m.pages.dev",
     "https://mohamedtpsb16-debug.github.io",
     "http://localhost:5500",
     "http://127.0.0.1:5500",
 }
 TOKEN = secrets.token_urlsafe(32)
+
+
+def origin_allowed(origin):
+    """Adresse officielle, ancienne adresse GitHub, versions de test Cloudflare (*.tradelog-a9m.pages.dev) ou développement local."""
+    if origin_allowed(origin):
+        return True
+    try:
+        u = urlparse(origin)
+    except ValueError:
+        return False
+    return u.scheme == "https" and u.hostname is not None and u.hostname.endswith(".tradelog-a9m.pages.dev") and u.port is None
 MT5_LOCK = threading.RLock()
 
 
@@ -150,7 +164,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         origin = self.headers.get("Origin", "")
-        if origin in ALLOWED_ORIGINS:
+        if origin_allowed(origin):
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
@@ -162,7 +176,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self):
         origin = self.headers.get("Origin", "")
-        if origin not in ALLOWED_ORIGINS:
+        if not origin_allowed(origin):
             self.send_json(403, {"error": "Origin not allowed"})
             return
         self.send_response(204)
@@ -176,7 +190,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         origin = self.headers.get("Origin", "")
-        if origin and origin not in ALLOWED_ORIGINS:
+        if origin and not origin_allowed(origin):
             self.send_json(403, {"error": "Origin not allowed"})
             return
         if self.headers.get("Authorization") != f"Bearer {TOKEN}":
@@ -212,4 +226,12 @@ if __name__ == "__main__":
     print("Pairing token (keep private; enter it only in TradeLog on this PC):")
     print(TOKEN)
     print("Keep MT5 open. Saved accounts can be selected temporarily by TradeLog. Press Ctrl+C to stop.")
+    if "--no-browser" not in sys.argv:
+        # Ouvre TradeLog avec le jeton dans l'adresse (#mt5=...) : l'appli se connecte toute seule, sans copier-coller.
+        try:
+            import webbrowser
+            webbrowser.open(APP_URL + "#mt5=" + TOKEN)
+            print("TradeLog s'ouvre dans le navigateur : le connecteur y est relié automatiquement.")
+        except Exception as exc:  # pragma: no cover
+            print("Ouverture automatique impossible :", exc)
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()

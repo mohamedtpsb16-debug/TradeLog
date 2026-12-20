@@ -1544,6 +1544,13 @@ function initTradeLog() {
     );
     riskChanges = rr.data || [];
     await loadCloudSettings();
+    if (window.__mt5JustPaired) {
+      window.__mt5JustPaired = false;
+      setTimeout(() => {
+        switchTab("tools");
+        msg("syncStatus", "Connecteur MT5 relié automatiquement : tu peux synchroniser.", "ok");
+      }, 300);
+    }
     const movementResponse = await sb
       .from("account_movements")
       .select("*")
@@ -3956,6 +3963,26 @@ function initTradeLog() {
       throw new Error(data.error || "Erreur HTTP " + response.status);
     return data;
   }
+
+  // Jumelage automatique avec le connecteur MT5 : start.bat ouvre TradeLog avec #mt5=<jeton>.
+  (function pairConnectorFromUrl() {
+    try {
+      const m = location.hash.match(/(?:^#|&)mt5=([A-Za-z0-9_-]{20,})/);
+      if (m) {
+        sessionStorage.setItem("tradelog_mt5_token", m[1]);
+        history.replaceState(null, "", location.pathname + location.search);
+        window.__mt5JustPaired = true;
+      }
+      const saved = sessionStorage.getItem("tradelog_mt5_token");
+      if (saved && $("mt5Token") && !$("mt5Token").value) $("mt5Token").value = saved;
+      $("mt5Token")?.addEventListener("change", () => {
+        const v = $("mt5Token").value.trim();
+        if (v) sessionStorage.setItem("tradelog_mt5_token", v);
+      });
+    } catch (e) {
+      console.warn("Jumelage MT5", e);
+    }
+  })();
   function mt5Mappings() {
     try {
       return JSON.parse(

@@ -19,6 +19,12 @@
 - MetaTrader 5 installé, ouvert et connecté au compte
 - Python 3.10+ (64 bits recommandé)
 
+## Utilisation simplifiée (décembre 2026)
+
+- `start.bat` télécharge d'abord la dernière version du connecteur depuis GitHub (gratuit ; si l'ordinateur est hors ligne, la version locale est utilisée).
+- Au lancement, le connecteur ouvre TradeLog (https://tradelog-a9m.pages.dev) avec le jeton dans l'adresse : l'appli se relie toute seule, plus besoin de copier-coller le jeton.
+- Adresses autorisées : tradelog-a9m.pages.dev, ses versions de test Cloudflare, l'ancienne adresse GitHub Pages et le développement local.
+
 ## Installation
 
 1. Décompresser le dossier.
