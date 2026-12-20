@@ -1,4 +1,4 @@
-const CACHE='tradelog-static-v36';
+const CACHE='tradelog-static-v38';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./apple-touch-icon.png'];
 
 self.addEventListener('install',event=>{
@@ -17,6 +17,9 @@ self.addEventListener('activate',event=>{
           .map(key=>caches.delete(key))
       ))
       .then(()=>self.clients.claim())
+      // Recharge les fenêtres déjà ouvertes : aucune ne reste bloquée sur une ancienne version.
+      .then(()=>self.clients.matchAll({type:'window'}))
+      .then(clients=>Promise.all(clients.map(client=>client.navigate(client.url).catch(()=>null))))
   );
 });
 
