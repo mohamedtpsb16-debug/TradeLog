@@ -564,6 +564,15 @@ select.quick{padding:4px 6px;border-radius:8px;border:1px solid #d8b45a;backgrou
 .mt5-auto-text{display:grid;gap:3px;flex:1;min-width:220px}
 .mt5-auto-text small{color:var(--muted);font-size:12.5px;line-height:1.45}
 @media(max-width:720px){.mt5-auto .btn{width:100%}}
+
+.mt5-card-head{display:flex;gap:12px;align-items:flex-start}
+.mt5-card-head>div{flex:1}.mt5-card-head h3{margin:0 0 4px}
+.mt5-assoc{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 12px}
+.mt5-assoc .field{min-width:240px;flex:1;margin:0}
+.mt5-map-info{flex-basis:100%}
+.mt5-review{margin-top:8px;padding:12px 14px;border-radius:14px;border:1px solid #f0dcb0;background:#fffaf0}
+.mt5-review-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:720px){.mt5-card-head{flex-wrap:wrap}.mt5-assoc .btn{width:100%}}
 </style><style id="dashboard-series">
 #dashboard .series-mini{padding:0 !important}
 body #dashboard .metric-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -594,31 +603,21 @@ body #dashboard .metric-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 <div class="panel"><h3>Performance par setup</h3><div class="tablewrap"><table><thead><tr><th>Setup</th><th>Trades</th><th>Win rate</th><th>PNL net</th><th>R moyen</th></tr></thead><tbody id="setupAnalysis"></tbody></table></div></div>
 <div class="panel"><h3>Psychologie & respect du plan</h3><div id="psychAnalysis"></div></div></section>
 <section id="backup" class="tabpage hidden"><h2>Sauvegarde & restauration</h2><div class="panel"><h3>Protéger tes données</h3><p>Les données sont synchronisées avec ton espace TradeLog dans le cloud. Exporte régulièrement une sauvegarde JSON et conserve-la dans tes fichiers ou ton espace cloud. Pour transférer ton journal ou restaurer tes données, utilise les fonctions ci-dessous.</p><div class="row"><button class="btn" id="exportBtn">Exporter ma sauvegarde</button><label class="btn light" for="importFile">Importer une sauvegarde JSON</label><input id="importFile" type="file" accept="application/json,.json" class="hidden"></div><p id="backupMsg" class="status"></p><div class="note">L’import ajoute les données sans écraser les données existantes. Les captures restent stockées dans le stockage privé du cloud ; leurs références sont conservées dans la sauvegarde.</div></div><div class="panel"><h3>À savoir</h3><ul class="muted"><li>Les données sont associées à ton compte TradeLog.</li><li>La synchronisation cloud permet de retrouver tes trades sur ordinateur et iPhone.</li><li>Les fichiers joints sont stockés dans un espace privé.</li><li>Conserve régulièrement une copie JSON de tes données.</li></ul></div></section>
-<section id="tools" class="tabpage hidden"><div class="section-title"><div><h2>Outils & intégrations</h2><div class="tiny muted">Connecteurs et fonctions avancées de TradeLog</div></div></div><div class="panel"><h3>Connexion à MetaTrader 5</h3><p class="tiny muted">Import de l’historique depuis ton terminal MT5 sur PC Windows. Connexion locale en lecture seule : aucun ordre n’est envoyé et le connecteur ne change jamais de compte MT5.</p>
+<section id="tools" class="tabpage hidden"><div class="section-title"><div><h2>Outils & intégrations</h2><div class="tiny muted">Connecteurs et fonctions avancées de TradeLog</div></div></div><div class="panel mt5-card"><div class="mt5-card-head"><span class="mt5-sync-mark" aria-hidden="true">MT5</span><div><h3>Synchronisation MetaTrader 5</h3><p class="tiny muted">Lecture seule depuis ton PC Windows : aucun ordre envoyé, aucun changement de compte MT5. Les nouveaux trades arrivent en « à classer », sans doublon.</p></div><span id="mt5Status" class="status">Connecteur non vérifié</span></div>
 <div class="mt5-auto">
- <div class="mt5-auto-text"><b>Synchronisation automatique</b><small id="mt5AutoInfo">À l’ouverture de TradeLog sur ce PC, les nouveaux trades clôturés du compte ouvert dans MT5 sont importés (sans doublon).</small></div>
+ <div class="mt5-auto-text"><b>Synchronisation automatique</b><small id="mt5AutoInfo">À l’ouverture de TradeLog sur ce PC (MT5 ouvert), les nouveaux trades clôturés du compte ouvert dans MT5 sont importés.</small></div>
  <label class="inline-check"><input id="mt5AutoToggle" type="checkbox"> Activée sur ce PC</label>
  <button class="btn" id="mt5SyncNow" type="button">Synchroniser maintenant</button>
-</div><details class="panel mt5-sync-panel" id="mt5SyncPanel">
- <summary class="mt5-sync-summary">
-  <span class="mt5-sync-mark" aria-hidden="true">MT5</span>
-  <span class="mt5-sync-heading"><strong>Synchronisation MT5</strong><small>Lecture seule · vérification détaillée et choix des positions</small></span>
-  <span id="mt5Status" class="status">Connecteur non vérifié</span>
-  <span class="mt5-sync-toggle">Configurer <b aria-hidden="true">⌄</b></span>
- </summary>
- <div class="mt5-sync-content">
-  <div class="mt5-sync-fields">
-   <div class="field"><label for="mt5Account">Compte TradeLog de destination</label><select id="mt5Account"></select></div>
-   <div class="field"><label for="mt5Token">Jeton du connecteur (rempli automatiquement)</label><input id="mt5Token" type="password" autocomplete="off" placeholder="Rempli au lancement de start.bat"></div>
-   <div class="field"><label for="mt5Login">Numéro du compte MT5</label><input id="mt5Login" inputmode="numeric" autocomplete="off" placeholder="Détecté automatiquement ou à renseigner"></div>
-   <div class="field"><label for="mt5Server">Serveur MT5 exact</label><input id="mt5Server" autocomplete="off" placeholder="Détecté automatiquement ou à renseigner"></div>
-   <div class="field"><label for="mt5Days">Période de l’historique</label><select id="mt5Days"><option value="30">30 derniers jours</option><option value="90" selected>90 derniers jours</option><option value="180">180 derniers jours</option><option value="365">365 derniers jours</option></select></div>
-  </div>
-  <div class="mt5-sync-actions"><button class="btn light" id="mt5Detect" type="button">Associer le compte MT5 actuellement ouvert</button><button class="btn light" id="mt5Check" type="button">Vérifier le compte sélectionné</button><button class="btn" id="mt5Fetch" type="button">Lire l’historique MT5</button></div>
-  <div id="mt5Preview" class="mt5-preview"></div>
-  <p class="tiny muted mt5-sync-note">Anti-doublons : une position MT5 déjà synchronisée n’est jamais réimportée. Un trade saisi à la main est reconnu (même compte, même jour, même symbole, même sens, PNL ou volume concordants) et simplement complété avec les données MT5 ; s’il y a un doute, rien n’est importé automatiquement et la position t’est présentée ici pour que tu choisisses. Les champs psychologiques et le respect du plan restent à compléter manuellement.</p>
- </div>
-</details></div></section>
+</div>
+<div class="mt5-assoc">
+ <div class="field"><label for="mt5Account">Compte TradeLog</label><select id="mt5Account"></select></div>
+ <button class="btn light" id="mt5Detect" type="button">Associer au compte ouvert dans MT5</button>
+ <small id="mt5MapInfo" class="muted tiny mt5-map-info"></small>
+</div>
+<div id="mt5ReviewBox" class="mt5-review hidden"><div class="mt5-review-head"><b>Positions à vérifier</b><button class="btn light" id="mt5Fetch" type="button">Afficher les positions à vérifier</button></div><div id="mt5Preview" class="mt5-preview"></div></div>
+<input id="mt5Token" type="hidden"><input id="mt5Login" type="hidden"><input id="mt5Server" type="hidden"><select id="mt5Days" class="hidden" aria-hidden="true"><option value="30" selected>30</option><option value="90">90</option></select><button id="mt5Check" type="button" class="hidden" tabindex="-1"></button><details id="mt5SyncPanel" class="hidden"></details>
+<p class="tiny muted mt5-sync-note">Un trade saisi à la main est reconnu (même compte, même jour, même symbole, même sens, PNL ou volume concordants) et complété avec les données MT5. En cas de doute, rien n’est importé automatiquement : la position apparaît dans « Positions à vérifier » et tu choisis.</p>
+</div></section>
 <section id="assistant" class="tabpage hidden">
  <div class="section-title"><div><h2>TradeLog AI</h2><div class="tiny muted">Assistant d’analyse fondé sur ton référentiel SMC 2025</div></div><button class="btn light" type="button" id="aiClear">Nouvelle conversation</button></div>
  <div class="panel ai-panel">
@@ -3979,7 +3978,8 @@ function initTradeLog() {
   }
 
   // Jumelage automatique avec le connecteur MT5 : start.bat ouvre TradeLog avec #mt5=<jeton>.
-  (function pairConnectorFromUrl() {
+  // Le jeton est retenu sur ce PC (localStorage) ; il n'est jamais saisi à la main.
+  function pairConnectorFromUrl() {
     try {
       const m = location.hash.match(/(?:^#|&)mt5=([A-Za-z0-9_-]{20,})/);
       if (m) {
@@ -3987,16 +3987,23 @@ function initTradeLog() {
         history.replaceState(null, "", location.pathname + location.search);
         window.__mt5JustPaired = true;
       }
-      const saved = localStorage.getItem("tradelog_mt5_token") || sessionStorage.getItem("tradelog_mt5_token");
-      if (saved && $("mt5Token") && !$("mt5Token").value) $("mt5Token").value = saved;
-      $("mt5Token")?.addEventListener("change", () => {
-        const v = $("mt5Token").value.trim();
-        if (v) localStorage.setItem("tradelog_mt5_token", v);
-      });
+      const saved = localStorage.getItem("tradelog_mt5_token");
+      if (saved && $("mt5Token")) $("mt5Token").value = saved;
+      return !!m;
     } catch (e) {
       console.warn("Jumelage MT5", e);
+      return false;
     }
-  })();
+  }
+  pairConnectorFromUrl();
+  // Si TradeLog était déjà ouvert, start.bat ne change que l'adresse (#mt5=…) sans recharger la page.
+  window.addEventListener("hashchange", () => {
+    if (pairConnectorFromUrl() && user) {
+      window.__mt5JustPaired = false;
+      switchTab("tools");
+      autoSyncMt5(true);
+    }
+  });
   function mt5Mappings() {
     try {
       return JSON.parse(
@@ -4020,6 +4027,10 @@ function initTradeLog() {
     const m = mt5Mappings()[$("mt5Account").value] || {};
     $("mt5Login").value = m.login || "";
     $("mt5Server").value = m.server || "";
+    if ($("mt5MapInfo"))
+      $("mt5MapInfo").textContent = m.login
+        ? "Associé au compte MT5 n° …" + String(m.login).slice(-3) + " · " + m.server
+        : "Pas encore associé : ouvre ce compte dans MT5 puis clique sur « Associer au compte ouvert dans MT5 ».";
   }
   function mt5TargetQuery() {
     const login = $("mt5Login").value.trim(),
@@ -4085,6 +4096,7 @@ function initTradeLog() {
       $("mt5Login").value = String(a.account_login);
       $("mt5Server").value = a.server;
       saveMt5Mapping();
+      loadMt5Mapping();
       status.textContent =
         "Compte actuel associé · " + a.account_login + " · " + a.server;
       status.className = "status ok";
@@ -4402,7 +4414,7 @@ function initTradeLog() {
       preview.textContent = "Erreur : " + e.message;
     } finally {
       button.disabled = false;
-      button.textContent = "Lire l’historique MT5";
+      button.textContent = "Afficher les positions à vérifier";
     }
   }
   // Écrit un import MT5 : fusion avec les trades manuels reconnus, création des nouveaux, mouvements de fonds.
@@ -4572,13 +4584,14 @@ function initTradeLog() {
   let mt5AutoRunning = false;
   const mt5AutoEnabled = () => localStorage.getItem("tradelog_mt5_auto") !== "off";
   async function mt5Reachable() {
+    if (!$("mt5Token").value.trim()) $("mt5Token").value = localStorage.getItem("tradelog_mt5_token") || "";
     if (!$("mt5Token").value.trim()) return false;
     try {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 2000);
       const r = await fetch("http://127.0.0.1:8765/health", { headers: mt5Headers(), signal: ctrl.signal, cache: "no-store" });
       clearTimeout(t);
-      return r.ok;
+      return r.ok ? true : r.status === 401 ? "unauthorized" : false;
     } catch {
       return false;
     }
@@ -4596,8 +4609,15 @@ function initTradeLog() {
       msg("syncStatus", text, kind);
       if ($("mt5AutoInfo")) $("mt5AutoInfo").textContent = text;
     };
-    if (!(await mt5Reachable())) {
-      if (manual) info("Connecteur MT5 introuvable sur ce PC : lance start.bat (ou active le démarrage automatique), avec MT5 ouvert.", "err");
+    const reach = await mt5Reachable();
+    if (reach !== true) {
+      if (manual || reach === "unauthorized")
+        info(
+          reach === "unauthorized"
+            ? "Le connecteur ne reconnaît pas ce navigateur : relance start.bat une fois pour relier TradeLog automatiquement."
+            : "Connecteur MT5 introuvable sur ce PC : lance start.bat (ou active le démarrage automatique), avec MT5 ouvert.",
+          "err",
+        );
       return;
     }
     mt5AutoRunning = true;
@@ -4615,7 +4635,7 @@ function initTradeLog() {
       let acc = mt5AccountForStatus(st);
       if (!acc) {
         info(
-          "Compte MT5 ouvert (n° …" + String(st.account_login).slice(-3) + ", " + st.server + ") non associé : dans Outils & intégrations → Synchronisation MT5, choisis le compte TradeLog puis « Associer le compte MT5 actuellement ouvert ».",
+          "Compte MT5 ouvert (n° …" + String(st.account_login).slice(-3) + ", " + st.server + ") non associé : dans Outils & intégrations, choisis le compte TradeLog puis « Associer au compte ouvert dans MT5 ».",
           "err",
         );
         return;
@@ -4656,9 +4676,16 @@ function initTradeLog() {
       if (done.movements) parts.push(done.movements + " dépôt(s)/retrait(s)");
       info(
         "MT5 · " + acc.name + " · " + when + " : " + (parts.length ? parts.join(", ") : "rien de nouveau") +
-          (review ? ". " + review + " position(s) à vérifier : ouvre Synchronisation MT5 → « Lire l’historique MT5 »." : "."),
+          (review ? ". " + review + " position(s) à vérifier : voir « Positions à vérifier » dans Outils & intégrations." : "."),
         review ? "err" : "ok",
       );
+      if ($("mt5ReviewBox")) {
+        $("mt5ReviewBox").classList.toggle("hidden", !review);
+        if (review && $("mt5Account")) {
+          $("mt5Account").value = acc.id;
+          loadMt5Mapping();
+        }
+      }
     } catch (e) {
       info("Synchronisation MT5 impossible : " + e.message, "err");
     } finally {
