@@ -570,6 +570,7 @@ select.quick{padding:4px 6px;border-radius:8px;border:1px solid #d8b45a;backgrou
 .mt5-assoc{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 12px}
 .mt5-assoc .field{min-width:240px;flex:1;margin:0}
 .mt5-map-info{flex-basis:100%}
+.risk-date{width:auto;padding:3px 6px;font-size:12px;border-radius:8px;margin:2px 0}
 .mt5-compare{margin:4px 0 10px;padding:12px 14px;border-radius:14px;border:1px solid #e6defd;background:#faf8ff}
 .mt5-bal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.mt5-bal div{background:#fff;border:1px solid #ece7fb;border-radius:12px;padding:10px}.mt5-bal small{display:block;color:#6b6585;font-size:11px}.mt5-bal b{font-size:17px}
 .mt5-gap h4{margin:14px 0 6px;font-size:14px}.mt5-gap table{width:100%;border-collapse:collapse;font-size:12.5px}.mt5-gap td,.mt5-gap th{padding:6px 8px;border-bottom:1px solid #eee;text-align:left}.mt5-gap .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -1614,7 +1615,10 @@ function initTradeLog() {
       )
       .sort((x, y) =>
         String(y.effective_at).localeCompare(String(x.effective_at)),
-      )[0];
+      )[0] ||
+      riskChanges
+        .filter((x) => x.account_id === accountId)
+        .sort((x, y) => String(x.effective_at).localeCompare(String(y.effective_at)))[0];
     const cap = Number(r?.initial_capital ?? a.capital),
       pct = Number(r?.risk_percent ?? a.risk);
     const v = (cap * pct) / 100;
@@ -1992,6 +1996,7 @@ function initTradeLog() {
             " " +
             esc(a?.currency || "") +
             (m.note ? " · " + esc(m.note) : "") +
+            ' <button type="button" class="btn light" style="padding:3px 9px;font-size:11px;margin-left:6px" data-del-move="' + esc(m.id) + '">Supprimer</button>' +
             "</div>"
           );
         })
@@ -2097,13 +2102,12 @@ function initTradeLog() {
               .filter((x) => x.account_id === a.id)
               .map(
                 (x) =>
-                  new Date(x.effective_at).toLocaleDateString("fr-FR") +
-                  " — Capital " +
+                  '<span class="risk-line"><input type="date" class="risk-date" value="' + String(x.effective_at).slice(0, 10) + '" data-risk-date="' + esc(x.id) + '"> — Capital ' +
                   money(x.initial_capital) +
                   " — Risque " +
                   x.risk_percent +
                   "%" +
-                  (x.note ? " — " + esc(x.note) : ""),
+                  (x.note ? " — " + esc(x.note) : "") + "</span>",
               )
               .join("<br>") || "Aucun changement enregistré") +
             "</div></details></div>"
@@ -2892,6 +2896,7 @@ function initTradeLog() {
     };
     if (id) {
       const old = accounts.find((a) => a.id === id);
+      if (old?.start) payload.start_date = old.start;
       const { error } = await sb
         .from("trading_accounts")
         .update(payload)
@@ -4261,7 +4266,7 @@ function initTradeLog() {
           })
           .filter(Boolean),
       );
-      const rawMovements = result.movements || [];
+      const rawMovements = mt5WithoutInitialFunding(accountId, result.movements || []);
       mt5MovementsPending = rawMovements.filter(
         (m) => !knownMovementTickets.has(String(m.ticket)),
       );
@@ -4601,6 +4606,14 @@ function initTradeLog() {
       return false;
     }
   }
+  // Le premier dépôt MT5 égal au capital initial est le capital du compte, pas un dépôt.
+  function mt5WithoutInitialFunding(accId, list) {
+    const a = accounts.find((x) => x.id === accId),
+      cap = a ? startCapital(a) : 0,
+      deps = (list || []).filter((m) => m.movement_type === "deposit").sort((x, y) => Number(x.time || 0) - Number(y.time || 0));
+    const first = deps[0];
+    return (list || []).filter((m) => !(first && m === first && Math.abs(Number(m.amount) - cap) < 0.01));
+  }
   function mt5AccountForStatus(st) {
     const maps = mt5Mappings();
     return accounts.find((a) => {
@@ -4667,7 +4680,7 @@ function initTradeLog() {
           .map((x) => (String(x.note || "").match(/MT5 ticket #([0-9]+)/) || [])[1])
           .filter(Boolean),
       );
-      const movements = (result.movements || []).filter((x) => !knownTickets.has(String(x.ticket)));
+      const movements = mt5WithoutInitialFunding(acc.id, result.movements || []).filter((x) => !knownTickets.has(String(x.ticket)));
       let done = { matched: 0, fresh: 0, movements: 0 };
       if (matched.length || fresh.length || movements.length) {
         done = await writeMt5Import(acc.id, matched, fresh, movements);
@@ -4758,14 +4771,38 @@ function initTradeLog() {
           manualRows.map((r) => "<tr><td>" + d10(r.t.trade_date) + "</td><td>" + esc(r.t.symbol || "") + "</td><td>" + esc(r.t.side || "") + '</td><td class="' + (Number(r.t.pnl_net) >= 0 ? "good" : "bad") + '">' + money(r.t.pnl_net) + "</td><td>" + (r.cand ? "même jour dans MT5 : " + money(r.cand.net) : '<button type="button" class="btn light" data-mt5-del="' + esc(r.t.id) + '">Supprimer</button>') + "</td></tr>").join("") + "</table>";
       if (diffPnl.length)
         html += "<h4>PNL différent de MT5 (" + diffPnl.length + ")</h4><table>" + diffPnl.map((t) => "<tr><td>" + d10(t.trade_date) + "</td><td>" + esc(t.symbol) + "</td><td>TradeLog " + money(t.pnl_net) + "</td><td>MT5 " + money(byPos.get(String(t.external_position_id)).net) + "</td></tr>").join("") + "</table>";
+      const badR = ts.filter((t) => {
+        const ref = riskRefFor(acc.id, t.trade_date);
+        return ref && Math.abs(Number(t.risk_reference || 0) - ref) > 0.001;
+      });
+      if (badR.length)
+        html += "<h4>Risque de référence incorrect (" + badR.length + ")</h4><table><tr><th>Date</th><th>PNL net</th><th>Risque enregistré</th><th>Risque à cette date</th></tr>" +
+          badR.map((t) => "<tr><td>" + d10(t.trade_date) + "</td><td>" + money(t.pnl_net) + "</td><td>" + money(t.risk_reference) + "</td><td>" + money(riskRefFor(acc.id, t.trade_date)) + "</td></tr>").join("") +
+          '</table><div class="actions"><button type="button" class="btn" id="mt5FixR">Corriger les R</button></div>';
       if (moves.length)
-        html += "<h4>Dépôts et retraits enregistrés dans TradeLog (" + moves.length + ")</h4><table>" + moves.map((m) => "<tr><td>" + d10(m.movement_date) + "</td><td>" + (m.movement_type === "deposit" ? "Dépôt" : "Retrait") + "</td><td>" + money(m.amount) + "</td><td>" + esc(m.note || "") + "</td></tr>").join("") + "</table>";
+        html += "<h4>Dépôts et retraits enregistrés dans TradeLog (" + moves.length + ")</h4><table>" + moves.map((m) => "<tr><td>" + d10(m.movement_date) + "</td><td>" + (m.movement_type === "deposit" ? "Dépôt" : "Retrait") + "</td><td>" + money(m.amount) + "</td><td>" + esc(m.note || "") + '</td><td><button type="button" class="btn light" data-cmp-move="' + esc(m.id) + '">Supprimer</button></td></tr>').join("") + "</table>";
+      const dup = moves.find((m) => m.movement_type === "deposit" && Math.abs(Number(m.amount) - gap) < 0.01 && /MT5 ticket/.test(m.note || ""));
+      if (dup) html += '<p class="status err">Ce dépôt de ' + money(dup.amount) + " est le capital de départ, déjà compté dans le capital initial : supprime-le pour aligner le solde.</p>";
       if (Math.abs(gap) >= 0.01 && !missingInApp.length && !manualRows.length && !diffPnl.length)
         html += '<p class="tiny muted">Tous les trades correspondent : l’écart vient du capital de départ ou des dépôts/retraits enregistrés.</p>';
       if (missingInApp.length || manualRows.some((r) => r.cand))
         html += '<div class="actions"><button type="button" class="btn" id="mt5Align">Compléter depuis MT5</button></div>';
       html += "</div>";
       box.innerHTML = html;
+      $("mt5FixR")?.addEventListener("click", async (e) => {
+        e.target.disabled = true;
+        try {
+          for (const t of badR) {
+            const { error } = await sb.from("trades").update({ risk_reference: riskRefFor(acc.id, t.trade_date) }).eq("id", t.id);
+            if (error) throw error;
+          }
+          await loadAll();
+          compareMt5();
+        } catch (err) {
+          e.target.disabled = false;
+          alert("Correction impossible : " + (err.message || String(err)));
+        }
+      });
       $("mt5Align")?.addEventListener("click", async () => {
         await autoSyncMt5(true, 365);
         compareMt5();
@@ -4778,7 +4815,66 @@ function initTradeLog() {
     }
   }
   $("mt5Compare")?.addEventListener("click", compareMt5);
+  async function deleteMovement(id) {
+    const m = fundMovements.find((x) => x.id === id);
+    if (!m) return false;
+    if (!confirm("Supprimer ce " + (m.movement_type === "deposit" ? "dépôt" : "retrait") + " de " + money(m.amount) + " (" + String(m.movement_date).slice(0, 10) + ") ?")) return false;
+    const { error } = await sb.from("account_movements").delete().eq("id", id);
+    if (error) {
+      alert("Suppression impossible : " + error.message);
+      return false;
+    }
+    await loadAll();
+    return true;
+  }
+  $("movementHistory").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-del-move]");
+    if (b) await deleteMovement(b.dataset.delMove);
+  });
+  // Changer la date d'effet d'un risque : seuls les trades entre l'ancienne et la nouvelle date sont recalculés.
+  $("accountList").addEventListener("change", async (e) => {
+    const inp = e.target.closest("[data-risk-date]");
+    if (!inp || !inp.value) return;
+    const rc = riskChanges.find((x) => x.id === inp.dataset.riskDate);
+    if (!rc) return;
+    const oldD = String(rc.effective_at).slice(0, 10),
+      newD = inp.value;
+    if (oldD === newD) return;
+    if (!confirm("Date d’effet du risque " + rc.risk_percent + " % : " + oldD.split("-").reverse().join("/") + " → " + newD.split("-").reverse().join("/") + ". Les trades entre ces deux dates seront recalculés.")) {
+      inp.value = oldD;
+      return;
+    }
+    inp.disabled = true;
+    try {
+      const { error } = await sb.from("risk_changes").update({ effective_at: newD + "T00:00:00Z" }).eq("id", rc.id);
+      if (error) throw error;
+      rc.effective_at = newD + "T00:00:00Z";
+      const lo = oldD < newD ? oldD : newD,
+        hi = oldD < newD ? newD : oldD;
+      const touched = trades.filter((t) => t.account_id === rc.account_id && String(t.trade_date).slice(0, 10) >= lo && String(t.trade_date).slice(0, 10) <= hi);
+      let n = 0;
+      for (const t of touched) {
+        const ref = riskRefFor(t.account_id, t.trade_date);
+        if (ref && Math.abs(Number(t.risk_reference || 0) - ref) > 0.001) {
+          const { error: te } = await sb.from("trades").update({ risk_reference: ref }).eq("id", t.id);
+          if (te) throw te;
+          n++;
+        }
+      }
+      await loadAll();
+      alert("Date d’effet enregistrée. " + n + " trade(s) recalculé(s).");
+    } catch (err) {
+      inp.disabled = false;
+      inp.value = oldD;
+      alert("Modification impossible : " + (err.message || String(err)));
+    }
+  });
   $("mt5CompareBox")?.addEventListener("click", async (e) => {
+    const mv = e.target.closest("[data-cmp-move]");
+    if (mv) {
+      if (await deleteMovement(mv.dataset.cmpMove)) compareMt5();
+      return;
+    }
     const b = e.target.closest("[data-mt5-del]");
     if (!b) return;
     const t = trades.find((x) => x.id === b.dataset.mt5Del);
