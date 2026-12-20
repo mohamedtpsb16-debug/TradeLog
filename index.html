@@ -570,6 +570,10 @@ select.quick{padding:4px 6px;border-radius:8px;border:1px solid #d8b45a;backgrou
 .mt5-assoc{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 12px}
 .mt5-assoc .field{min-width:240px;flex:1;margin:0}
 .mt5-map-info{flex-basis:100%}
+.mt5-compare{margin:4px 0 10px;padding:12px 14px;border-radius:14px;border:1px solid #e6defd;background:#faf8ff}
+.mt5-bal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.mt5-bal div{background:#fff;border:1px solid #ece7fb;border-radius:12px;padding:10px}.mt5-bal small{display:block;color:#6b6585;font-size:11px}.mt5-bal b{font-size:17px}
+.mt5-gap h4{margin:14px 0 6px;font-size:14px}.mt5-gap table{width:100%;border-collapse:collapse;font-size:12.5px}.mt5-gap td,.mt5-gap th{padding:6px 8px;border-bottom:1px solid #eee;text-align:left}.mt5-gap .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:720px){.mt5-bal{grid-template-columns:1fr}}
 .mt5-review{margin-top:8px;padding:12px 14px;border-radius:14px;border:1px solid #f0dcb0;background:#fffaf0}
 .mt5-review-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 @media(max-width:720px){.mt5-card-head{flex-wrap:wrap}.mt5-assoc .btn{width:100%}}
@@ -614,8 +618,9 @@ body #dashboard .metric-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
  <button class="btn light" id="mt5Detect" type="button">Associer au compte ouvert dans MT5</button>
  <small id="mt5MapInfo" class="muted tiny mt5-map-info"></small>
 </div>
+<div class="mt5-compare"><div class="mt5-review-head"><b>Contrôle du solde</b><button class="btn light" id="mt5Compare" type="button">Comparer avec MT5</button></div><div id="mt5CompareBox"></div></div>
 <div id="mt5ReviewBox" class="mt5-review hidden"><div class="mt5-review-head"><b>Positions à vérifier</b><button class="btn light" id="mt5Fetch" type="button">Afficher les positions à vérifier</button></div><div id="mt5Preview" class="mt5-preview"></div></div>
-<input id="mt5Token" type="hidden"><input id="mt5Login" type="hidden"><input id="mt5Server" type="hidden"><select id="mt5Days" class="hidden" aria-hidden="true"><option value="30" selected>30</option><option value="90">90</option></select><button id="mt5Check" type="button" class="hidden" tabindex="-1"></button><details id="mt5SyncPanel" class="hidden"></details>
+<input id="mt5Token" type="hidden"><input id="mt5Login" type="hidden"><input id="mt5Server" type="hidden"><select id="mt5Days" class="hidden" aria-hidden="true"><option value="30" selected>30</option><option value="90">90</option><option value="365">365</option></select><button id="mt5Check" type="button" class="hidden" tabindex="-1"></button><details id="mt5SyncPanel" class="hidden"></details>
 
 </div></section>
 <section id="assistant" class="tabpage hidden">
@@ -4603,7 +4608,7 @@ function initTradeLog() {
       return m && String(m.login) === String(st.account_login) && String(m.server || "").toLowerCase() === String(st.server || "").toLowerCase();
     });
   }
-  async function autoSyncMt5(manual = false) {
+  async function autoSyncMt5(manual = false, days = 30) {
     if (mt5AutoRunning) return;
     const info = (text, kind) => {
       msg("syncStatus", text, kind);
@@ -4640,7 +4645,7 @@ function initTradeLog() {
         );
         return;
       }
-      const result = await mt5Request("/history?days=30&login=" + encodeURIComponent(st.account_login) + "&server=" + encodeURIComponent(st.server));
+      const result = await mt5Request("/history?days=" + days + "&login=" + encodeURIComponent(st.account_login) + "&server=" + encodeURIComponent(st.server));
       const grouped = groupMt5Deals(result.deals || []),
         accountTrades = trades.filter((t) => t.account_id === acc.id),
         used = new Set(accountTrades.map((t) => String(t.external_position_id || "")).filter(Boolean)),
@@ -4696,6 +4701,100 @@ function initTradeLog() {
       }
     }
   }
+  async function compareMt5() {
+    const box = $("mt5CompareBox"),
+      btn = $("mt5Compare");
+    const reach = await mt5Reachable();
+    if (reach !== true) {
+      box.innerHTML = '<p class="status err">' + (reach === "unauthorized" ? "Le connecteur ne reconnaît pas ce navigateur : relance start.bat une fois." : "Connecteur MT5 introuvable : lance start.bat avec MT5 ouvert.") + "</p>";
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Lecture…";
+    box.innerHTML = '<p class="tiny muted">Lecture de l’historique MT5 (12 mois)…</p>';
+    try {
+      const st = await mt5Request("/status"),
+        acc = mt5AccountForStatus(st);
+      if (!acc) {
+        box.innerHTML = '<p class="status err">Le compte ouvert dans MT5 n’est associé à aucun compte TradeLog.</p>';
+        return;
+      }
+      const res = await mt5Request("/history?days=365&login=" + encodeURIComponent(st.account_login) + "&server=" + encodeURIComponent(st.server)),
+        deals = res.deals || [],
+        cur = esc(acc.currency || st.currency || "");
+      const mt5Bal = deals.reduce((v, d) => v + Number(d.profit || 0) + Number(d.commission || 0) + Number(d.swap || 0) + Number(d.fee || 0), 0);
+      const ts = trades.filter((t) => t.account_id === acc.id),
+        moves = fundMovements.filter((m) => m.account_id === acc.id),
+        dep = moves.filter((m) => m.movement_type === "deposit").reduce((v, m) => v + Number(m.amount || 0), 0),
+        wd = moves.filter((m) => m.movement_type === "withdrawal").reduce((v, m) => v + Number(m.amount || 0), 0),
+        appBal = startCapital(acc) + dep - wd + ts.reduce((v, t) => v + Number(t.pnl_net || 0), 0),
+        gap = appBal - mt5Bal;
+      const groups = groupMt5Deals(deals),
+        byPos = new Map(groups.map((g) => [g.position_id, g])),
+        linkedIds = new Set(ts.map((t) => String(t.external_position_id || "")).filter(Boolean));
+      const diffPnl = ts.filter((t) => t.external_position_id && byPos.has(String(t.external_position_id)) && Math.abs(Number(t.pnl_net || 0) - byPos.get(String(t.external_position_id)).net) > 0.01);
+      const missingInApp = groups.filter((g) => !linkedIds.has(g.position_id));
+      const freePos = [...missingInApp],
+        manual = ts.filter((t) => !t.external_position_id || !byPos.has(String(t.external_position_id))),
+        manualRows = manual.map((t) => {
+          const cand = freePos.find((g) => mt5SameDay(t.trade_date, g.trade_date) && mt5NormalizeSymbol(t.symbol) === mt5NormalizeSymbol(g.symbol) && String(t.side || "").toUpperCase() === String(g.side || "").toUpperCase());
+          return { t, cand };
+        });
+      const d10 = (x) => String(x || "").slice(0, 10).split("-").reverse().join("/");
+      const sumManual = manualRows.filter((r) => !r.cand).reduce((v, r) => v + Number(r.t.pnl_net || 0), 0),
+        sumMissing = missingInApp.filter((g) => !manualRows.some((r) => r.cand === g)).reduce((v, g) => v + g.net, 0);
+      let html =
+        '<div class="mt5-bal"><div><small>Solde MT5 (clôturé)</small><b>' + money(mt5Bal) + " " + cur + '</b></div><div><small>Solde TradeLog · ' + esc(acc.name) + "</small><b>" + money(appBal) + " " + cur + '</b></div><div><small>Écart</small><b class="' + (Math.abs(gap) < 0.01 ? "good" : "bad") + '">' + (gap > 0 ? "+" : "") + money(gap) + " " + cur + "</b></div></div>";
+      if (Math.abs(gap) < 0.01) html += '<p class="status ok">TradeLog et MT5 sont alignés.</p>';
+      html += '<div class="mt5-gap">';
+      if (missingInApp.length)
+        html += "<h4>Dans MT5, absents de TradeLog (" + missingInApp.length + ")</h4><table><tr><th>Date</th><th>Symbole</th><th>Sens</th><th>PNL net</th><th></th></tr>" +
+          missingInApp.map((g) => {
+            const r = manualRows.find((x) => x.cand === g);
+            return "<tr><td>" + d10(g.trade_date) + "</td><td>" + esc(g.symbol) + "</td><td>" + esc(g.side || "") + '</td><td class="' + (g.net >= 0 ? "good" : "bad") + '">' + money(g.net) + "</td><td>" + (r ? "proche d’un trade saisi à la main (" + money(r.t.pnl_net) + ")" : "") + "</td></tr>";
+          }).join("") + "</table>";
+      if (manualRows.length)
+        html += "<h4>Dans TradeLog, non reliés à MT5 (" + manualRows.length + ")</h4><table><tr><th>Date</th><th>Symbole</th><th>Sens</th><th>PNL net</th><th></th></tr>" +
+          manualRows.map((r) => "<tr><td>" + d10(r.t.trade_date) + "</td><td>" + esc(r.t.symbol || "") + "</td><td>" + esc(r.t.side || "") + '</td><td class="' + (Number(r.t.pnl_net) >= 0 ? "good" : "bad") + '">' + money(r.t.pnl_net) + "</td><td>" + (r.cand ? "même jour dans MT5 : " + money(r.cand.net) : '<button type="button" class="btn light" data-mt5-del="' + esc(r.t.id) + '">Supprimer</button>') + "</td></tr>").join("") + "</table>";
+      if (diffPnl.length)
+        html += "<h4>PNL différent de MT5 (" + diffPnl.length + ")</h4><table>" + diffPnl.map((t) => "<tr><td>" + d10(t.trade_date) + "</td><td>" + esc(t.symbol) + "</td><td>TradeLog " + money(t.pnl_net) + "</td><td>MT5 " + money(byPos.get(String(t.external_position_id)).net) + "</td></tr>").join("") + "</table>";
+      if (moves.length)
+        html += "<h4>Dépôts et retraits enregistrés dans TradeLog (" + moves.length + ")</h4><table>" + moves.map((m) => "<tr><td>" + d10(m.movement_date) + "</td><td>" + (m.movement_type === "deposit" ? "Dépôt" : "Retrait") + "</td><td>" + money(m.amount) + "</td><td>" + esc(m.note || "") + "</td></tr>").join("") + "</table>";
+      if (Math.abs(gap) >= 0.01 && !missingInApp.length && !manualRows.length && !diffPnl.length)
+        html += '<p class="tiny muted">Tous les trades correspondent : l’écart vient du capital de départ ou des dépôts/retraits enregistrés.</p>';
+      if (missingInApp.length || manualRows.some((r) => r.cand))
+        html += '<div class="actions"><button type="button" class="btn" id="mt5Align">Compléter depuis MT5</button></div>';
+      html += "</div>";
+      box.innerHTML = html;
+      $("mt5Align")?.addEventListener("click", async () => {
+        await autoSyncMt5(true, 365);
+        compareMt5();
+      });
+    } catch (e) {
+      box.innerHTML = '<p class="status err">Comparaison impossible : ' + esc(e.message) + "</p>";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Comparer avec MT5";
+    }
+  }
+  $("mt5Compare")?.addEventListener("click", compareMt5);
+  $("mt5CompareBox")?.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-mt5-del]");
+    if (!b) return;
+    const t = trades.find((x) => x.id === b.dataset.mt5Del);
+    if (!t || !confirm("Supprimer ce trade de TradeLog (" + String(t.trade_date).slice(0, 10) + " · " + (t.symbol || "") + " · " + money(t.pnl_net) + ") ?")) return;
+    b.disabled = true;
+    try {
+      if ((t.screenshot_paths || []).length) await sb.storage.from("trade-screenshots").remove(t.screenshot_paths);
+      const { error } = await sb.from("trades").delete().eq("id", t.id);
+      if (error) throw error;
+      await loadAll();
+      compareMt5();
+    } catch (err) {
+      b.disabled = false;
+      alert("Suppression impossible : " + (err.message || String(err)));
+    }
+  });
   if ($("mt5AutoToggle")) {
     $("mt5AutoToggle").checked = mt5AutoEnabled();
     $("mt5AutoToggle").addEventListener("change", () => localStorage.setItem("tradelog_mt5_auto", $("mt5AutoToggle").checked ? "on" : "off"));
