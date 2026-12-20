@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import json
+import os
 import secrets
+import subprocess
 import sys
+from pathlib import Path
 import threading
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -19,12 +22,34 @@ ALLOWED_ORIGINS = {
     "http://localhost:5500",
     "http://127.0.0.1:5500",
 }
-TOKEN = secrets.token_urlsafe(32)
+VERSION = "2026-12-20"
+
+
+def load_token():
+    """Jeton conservé sur ce PC uniquement : TradeLog s'en souvient après le premier jumelage."""
+    folder = Path(os.environ.get("APPDATA") or Path(__file__).resolve().parent) / "TradeLog"
+    path = folder / "connecteur-jeton.txt"
+    try:
+        token = path.read_text(encoding="utf-8").strip()
+        if len(token) >= 32:
+            return token
+    except OSError:
+        pass
+    token = secrets.token_urlsafe(32)
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        path.write_text(token, encoding="utf-8")
+    except OSError:
+        pass
+    return token
+
+
+TOKEN = load_token()
 
 
 def origin_allowed(origin):
     """Adresse officielle, ancienne adresse GitHub, versions de test Cloudflare (*.tradelog-a9m.pages.dev) ou développement local."""
-    if origin_allowed(origin):
+    if origin in ALLOWED_ORIGINS:
         return True
     try:
         u = urlparse(origin)
@@ -42,8 +67,21 @@ def mt5_module():
         raise RuntimeError("Package MetaTrader5 missing. Run install.bat first.") from exc
 
 
+def mt5_is_running():
+    """Vrai si MetaTrader 5 est déjà ouvert : le connecteur ne lance jamais MT5 lui-même."""
+    if os.name != "nt":
+        return True
+    try:
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq terminal64.exe", "/NH"], capture_output=True, text=True, timeout=10).stdout
+        return "terminal64.exe" in out.lower()
+    except Exception:
+        return True
+
+
 def connect():
     mt5 = mt5_module()
+    if not mt5_is_running():
+        raise RuntimeError("MetaTrader 5 n'est pas ouvert. Ouvre MT5 sur ce PC, puis relance la synchronisation.")
     if not mt5.initialize():
         raise RuntimeError(f"MT5 initialization failed: {mt5.last_error()}")
     return mt5
@@ -51,48 +89,28 @@ def connect():
 
 @contextmanager
 def selected_account(login: int | None = None, server: str | None = None):
-    """Select a saved MT5 account temporarily, verify it, then restore the prior account."""
+    """Lit uniquement le compte DÉJÀ ouvert dans MT5.
+
+    Sécurité challenge : le connecteur ne change jamais de compte (aucun appel à mt5.login).
+    Si le compte demandé n'est pas celui ouvert dans MT5, la lecture est refusée.
+    """
     with MT5_LOCK:
         mt5 = connect()
-        original = mt5.account_info()
-        if original is None:
-            mt5.shutdown()
-            raise RuntimeError(f"Cannot read current MT5 account: {mt5.last_error()}")
-        original_login = int(original.login)
-        original_server = str(original.server)
-        changed = False
         try:
-            if login is not None:
-                if not server:
-                    raise ValueError("Le serveur MT5 est obligatoire.")
-                if original_login != login or original_server.casefold() != server.casefold():
-                    if not mt5.login(login, server=server):
-                        raise RuntimeError(
-                            "MT5 ne peut pas ouvrir ce compte. Vérifie le numéro, le serveur "
-                            "et que le mot de passe est enregistré dans MT5. "
-                            f"Détail : {mt5.last_error()}"
-                        )
-                    changed = True
             account = mt5.account_info()
             if account is None:
                 raise RuntimeError(f"Lecture du compte MT5 impossible : {mt5.last_error()}")
-            if login is not None and (
-                int(account.login) != login or str(account.server).casefold() != server.casefold()
-            ):
-                raise RuntimeError("Le compte MT5 actif ne correspond pas au compte demandé. Lecture bloquée.")
+            if login is not None:
+                if not server:
+                    raise ValueError("Le serveur MT5 est obligatoire.")
+                if int(account.login) != login or str(account.server).casefold() != server.casefold():
+                    raise RuntimeError(
+                        "Le compte ouvert dans MT5 n'est pas celui demandé. Ouvre ce compte dans MT5 "
+                        "(le connecteur ne change jamais de compte lui-même), puis relance."
+                    )
             yield mt5, account, mt5.terminal_info()
         finally:
-            restore_error = None
-            if changed:
-                if not mt5.login(original_login, server=original_server):
-                    restore_error = f"Impossible de rétablir le compte MT5 initial : {mt5.last_error()}"
-                else:
-                    restored = mt5.account_info()
-                    if restored is None or int(restored.login) != original_login or str(restored.server).casefold() != original_server.casefold():
-                        restore_error = "Le rétablissement du compte MT5 initial n’a pas pu être confirmé."
             mt5.shutdown()
-            if restore_error:
-                raise RuntimeError("ALERTE — " + restore_error + " Vérifie le compte affiché dans MT5.")
 
 
 def account_status(login: int | None = None, server: str | None = None):
@@ -199,7 +217,7 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         try:
             if parsed.path == "/health":
-                self.send_json(200, {"service": "TradeLog MT5 bridge", "mode": "read_only"})
+                self.send_json(200, {"service": "TradeLog MT5 bridge", "mode": "read_only", "version": VERSION, "account_switching": False})
             elif parsed.path == "/status":
                 query = parse_qs(parsed.query)
                 login = int(query["login"][0]) if query.get("login") else None
@@ -221,11 +239,19 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    try:
+        server = ThreadingHTTPServer((HOST, PORT), Handler)
+    except OSError:
+        # Le connecteur tourne déjà (démarrage automatique) : on ouvre seulement TradeLog avec le même jeton.
+        print("Le connecteur TradeLog est déjà en marche sur ce PC.")
+        if "--no-browser" not in sys.argv:
+            import webbrowser
+            webbrowser.open(APP_URL + "#mt5=" + TOKEN)
+        sys.exit(0)
     print("TradeLog MT5 bridge — READ ONLY")
     print(f"Listening only on http://{HOST}:{PORT}")
-    print("Pairing token (keep private; enter it only in TradeLog on this PC):")
-    print(TOKEN)
-    print("Keep MT5 open. Saved accounts can be selected temporarily by TradeLog. Press Ctrl+C to stop.")
+    print("Jeton de jumelage (privé, enregistré sur ce PC) :", TOKEN[:6] + "…")
+    print("Lecture seule : aucun ordre, aucun changement de compte. Garde MT5 ouvert. Ctrl+C pour arrêter.")
     if "--no-browser" not in sys.argv:
         # Ouvre TradeLog avec le jeton dans l'adresse (#mt5=...) : l'appli se connecte toute seule, sans copier-coller.
         try:
@@ -234,4 +260,4 @@ if __name__ == "__main__":
             print("TradeLog s'ouvre dans le navigateur : le connecteur y est relié automatiquement.")
         except Exception as exc:  # pragma: no cover
             print("Ouverture automatique impossible :", exc)
-    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
+    server.serve_forever()

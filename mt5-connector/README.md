@@ -8,8 +8,8 @@
 - N'appelle aucune fonction d'envoi/modification/suppression d'ordre (\`order_send\`, etc.).
 - N'installe aucun EA, ne crée aucun ordre et ne modifie aucun SL/TP.
 - Ne stocke aucun mot de passe MT5. Le numéro de compte et le serveur associés à chaque compte TradeLog sont conservés localement dans le navigateur.
-- Peut sélectionner temporairement un autre compte déjà enregistré dans MT5, sans transmettre de mot de passe, vérifier son identité, lire son historique puis rétablir le compte MT5 qui était actif au départ.
-- Le jeton d'accès est généré à chaque lancement et affiché dans la console. Ne le partage jamais.
+- Ne change jamais de compte MT5 : il lit uniquement le compte déjà ouvert dans le terminal.
+- Le jeton d'accès est généré une fois et conservé sur ce PC (%APPDATA%\\TradeLog). Ne le partage jamais.
 
 **Important :** MT5 reste connecté au serveur du courtier. Le connecteur ne communique pas directement avec le serveur du courtier, mais lit les informations accessibles au terminal. Lecture seule ne signifie donc pas absence de connexion au compte.
 
@@ -21,9 +21,25 @@
 
 ## Utilisation simplifiée (décembre 2026)
 
-- `start.bat` télécharge d'abord la dernière version du connecteur depuis GitHub (gratuit ; si l'ordinateur est hors ligne, la version locale est utilisée).
-- Au lancement, le connecteur ouvre TradeLog (https://tradelog-a9m.pages.dev) avec le jeton dans l'adresse : l'appli se relie toute seule, plus besoin de copier-coller le jeton.
-- Adresses autorisées : tradelog-a9m.pages.dev, ses versions de test Cloudflare, l'ancienne adresse GitHub Pages et le développement local.
+1. **Première fois :** double-clic sur `install.bat` (installe les composants Python), puis sur `start.bat`.
+   TradeLog s'ouvre et se relie tout seul au connecteur (le jeton est retenu sur ce PC).
+2. Dans TradeLog → Outils & intégrations → Synchronisation MT5 : choisis le compte TradeLog et clique
+   « Associer le compte MT5 actuellement ouvert » (une seule fois par compte).
+3. **Démarrage avec Windows (recommandé) :** double-clic sur `activer-demarrage-auto.bat`.
+   Le connecteur se lance en arrière-plan à chaque ouverture de session, sans fenêtre.
+   Pour arrêter : `desactiver-demarrage-auto.bat`.
+4. Ensuite, à chaque ouverture de TradeLog sur ce PC (MT5 ouvert), les nouveaux trades clôturés du compte
+   ouvert dans MT5 sont importés automatiquement. Bouton « Synchroniser maintenant » pour le faire à la demande.
+
+Sécurité (compte de challenge) :
+- lecture seule : aucun ordre, aucune modification de SL/TP, aucun robot de trading ;
+- le connecteur ne change **jamais** de compte MT5 et ne lance jamais MT5 lui-même : il lit uniquement le compte déjà ouvert ;
+- il n'écoute que sur 127.0.0.1 (ce PC) et n'accepte que les pages TradeLog ;
+- mise à jour automatique gratuite depuis GitHub à chaque démarrage (`mise-a-jour.ps1`).
+
+Anti-doublons : une position MT5 déjà importée n'est jamais réimportée ; un trade saisi à la main est reconnu
+(compte, jour ±1, symbole, sens, PNL ou volume) et complété au lieu d'être dupliqué ; en cas de doute, rien
+n'est importé automatiquement et la position est proposée dans « Lire l'historique MT5 ».
 
 ## Installation
 
