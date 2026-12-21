@@ -4756,7 +4756,7 @@ function initTradeLog() {
         dep = moves.filter((m) => m.movement_type === "deposit").reduce((v, m) => v + Number(m.amount || 0), 0),
         wd = moves.filter((m) => m.movement_type === "withdrawal").reduce((v, m) => v + Number(m.amount || 0), 0),
         appBal = startCapital(acc) + dep - wd + ts.reduce((v, t) => v + Number(t.pnl_net || 0), 0),
-        gap = appBal - mt5Bal;
+        gap = Math.round((appBal - mt5Bal) * 100) / 100 || 0;
       const groups = groupMt5Deals(deals),
         byPos = new Map(groups.map((g) => [g.position_id, g])),
         linkedIds = new Set(ts.map((t) => String(t.external_position_id || "")).filter(Boolean));
