@@ -132,8 +132,10 @@ def read_history(days: int = 90, login: int | None = None, server: str | None = 
     if not 1 <= days <= 365:
         raise ValueError("days must be between 1 and 365")
     with selected_account(login, server) as (mt5, account, terminal):
-        end = datetime.now()
-        start = end - timedelta(days=days)
+        # MT5 lit ces dates à l'heure du serveur du broker (souvent UTC+2 ou +3) :
+        # une marge d'un jour évite de manquer les trades clôturés dans les dernières heures.
+        end = datetime.now() + timedelta(days=1)
+        start = datetime.now() - timedelta(days=days + 1)
         deals = mt5.history_deals_get(start, end)
         if deals is None:
             raise RuntimeError(f"MT5 history retrieval failed: {mt5.last_error()}")
