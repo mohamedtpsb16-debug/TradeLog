@@ -4750,7 +4750,12 @@ function initTradeLog() {
       const res = await mt5Request("/history?days=365&login=" + encodeURIComponent(st.account_login) + "&server=" + encodeURIComponent(st.server)),
         deals = res.deals || [],
         cur = esc(acc.currency || st.currency || "");
-      const mt5Bal = deals.reduce((v, d) => v + Number(d.profit || 0) + Number(d.commission || 0) + Number(d.swap || 0) + Number(d.fee || 0), 0);
+      // Une position encore ouverte a déjà payé sa commission d'entrée dans MT5 : on la met à part, le trade arrivera à sa clôture.
+      const closedPos = new Set(deals.filter((d) => Number(d.entry) === 1 || Number(d.entry) === 3).map((d) => String(d.position_id))),
+        isOpen = (d) => String(d.position_id || "0") !== "0" && !closedPos.has(String(d.position_id)),
+        dealNet = (d) => Number(d.profit || 0) + Number(d.commission || 0) + Number(d.swap || 0) + Number(d.fee || 0),
+        openCost = Math.round(deals.filter(isOpen).reduce((v, d) => v + dealNet(d), 0) * 100) / 100,
+        mt5Bal = deals.filter((d) => !isOpen(d)).reduce((v, d) => v + dealNet(d), 0);
       const ts = trades.filter((t) => t.account_id === acc.id),
         moves = fundMovements.filter((m) => m.account_id === acc.id),
         dep = moves.filter((m) => m.movement_type === "deposit").reduce((v, m) => v + Number(m.amount || 0), 0),
@@ -4772,8 +4777,9 @@ function initTradeLog() {
       const sumManual = manualRows.filter((r) => !r.cand).reduce((v, r) => v + Number(r.t.pnl_net || 0), 0),
         sumMissing = missingInApp.filter((g) => !manualRows.some((r) => r.cand === g)).reduce((v, g) => v + g.net, 0);
       let html =
-        '<div class="mt5-bal"><div><small>Solde MT5 (clôturé)</small><b>' + money(mt5Bal) + " " + cur + '</b></div><div><small>Solde TradeLog · ' + esc(acc.name) + "</small><b>" + money(appBal) + " " + cur + '</b></div><div><small>Écart</small><b class="' + (Math.abs(gap) < 0.01 ? "good" : "bad") + '">' + (gap > 0 ? "+" : "") + money(gap) + " " + cur + "</b></div></div>";
+        '<div class="mt5-bal"><div><small>Solde MT5 (trades clôturés)</small><b>' + money(mt5Bal) + " " + cur + '</b></div><div><small>Solde TradeLog · ' + esc(acc.name) + "</small><b>" + money(appBal) + " " + cur + '</b></div><div><small>Écart</small><b class="' + (Math.abs(gap) < 0.01 ? "good" : "bad") + '">' + (gap > 0 ? "+" : "") + money(gap) + " " + cur + "</b></div></div>";
       if (Math.abs(gap) < 0.01) html += '<p class="status ok">TradeLog et MT5 sont alignés.</p>';
+      if (openCost) html += '<p class="tiny muted">Position encore ouverte dans MT5 : ' + money(openCost) + " " + cur + " de frais déjà débités, comptés dans TradeLog à sa clôture.</p>";
       html += '<div class="mt5-gap">';
       if (missingInApp.length)
         html += "<h4>Dans MT5, absents de TradeLog (" + missingInApp.length + ")</h4><table><tr><th>Date</th><th>Symbole</th><th>Sens</th><th>PNL net</th><th></th></tr>" +
@@ -4804,7 +4810,7 @@ function initTradeLog() {
       const dup = moves.find((m) => m.movement_type === "deposit" && Math.abs(Number(m.amount) - gap) < 0.01 && /MT5 ticket/.test(m.note || ""));
       if (dup) html += '<p class="status err">Ce dépôt de ' + money(dup.amount) + " est le capital de départ, déjà compté dans le capital initial : supprime-le pour aligner le solde.</p>";
       if (Math.abs(gap) >= 0.01 && !missingInApp.length && !manualRows.length && !diffPnl.length)
-        html += '<p class="tiny muted">Tous les trades correspondent : l’écart vient du capital de départ ou des dépôts/retraits enregistrés.</p>';
+        html += '<p class="tiny muted">Tous les trades correspondent : l’écart vient du capital initial ou des dépôts/retraits enregistrés dans TradeLog.</p>';
       if (missingInApp.length || manualRows.some((r) => r.cand))
         html += '<div class="actions"><button type="button" class="btn" id="mt5Align">Compléter depuis MT5</button></div>';
       html += "</div>";
